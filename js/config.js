@@ -7,7 +7,7 @@ var CATPLAY_CONFIG = {
     // Intermediário (Cloudflare Worker) para servidores que não aceitam conexão
     // vinda de página web. Deixe "" enquanto não existir.
     // Exemplo: "https://catplay-proxy.SEU-USUARIO.workers.dev"
-    proxy: "",
+    proxy: "https://catplay-proxy.sticknowtv.workers.dev",
 
     // Servidor de ativação (o mesmo do WM Player). Ainda não construído: deixe "".
     ativacao: "",
