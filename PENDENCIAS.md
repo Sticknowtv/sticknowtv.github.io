@@ -7,6 +7,9 @@ Juntar pedidos em blocos e implementar só quando for pedido ("pode fazer o bloc
 
 2. **Início sem "Continuar assistindo" e sem Favoritos (escolhido em 02/12/2026).** Tirar as duas fileiras do Início. Fica: linha de saudação/aviso no topo, os 3 botões grandes ocupando a tela (TV ao vivo, Filmes, Séries, com "+N hoje") e um botão "Pesquisar canais, filmes e séries" no rodapé. Favoritos volta para o menu lateral como item próprio (decidido em 02/12/2026), ficando: Início, TV ao vivo, Filmes, Séries, Favoritos, Pesquisar e Minha conta; o "continuar de onde parou" dentro do filme/série continua.
 
+3. **Filmes em 1 tela (aprovado em 02/12/2026, desenho mostrado na conversa).** Categorias numa faixa em cima (a atual destacada, até 3 + botão "Todas") e as capas embaixo com o nome do filme abaixo da capa. Escolher outra categoria troca as capas na mesma tela, como já é na TV ao vivo. Categoria adulta continua pedindo PIN.
+4. **Série em 1 tela (aprovado em 02/12/2026).** Capa, sinopse, "Continuar T? E?", Favoritar, botões de temporada (T1, T2...) e os episódios na mesma tela. Escolher a temporada troca os episódios sem abrir outra tela. Os primeiros episódios aparecem junto da capa; os demais seguem nas páginas para o lado.
+
 ## Situação do Bloco 3 (implementado em 02/12/2026, versão 1.2.0, falta testar)
 - Item 1: no Android e Fire TV, o formato Automático abre o canal no player do aparelho (VLC, MX ou o player do sistema). Se nenhum abrir, o app avisa para instalar o VLC ou trocar o formato. Nas TVs LG e Samsung continua o HLS direto. Ainda não confirmado em aparelho.
 - Itens 2 e 3: canais passaram a usar a ação direta do MSX (sem o aviso ao plugin), com nome do canal + "Agora: programa" no player, fundo do CatPlay e logo pequeno do gatinho nas informações. Filmes e episódios continuam com "Continuar assistindo".
