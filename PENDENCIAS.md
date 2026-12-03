@@ -9,6 +9,12 @@ Juntar pedidos em blocos e implementar só quando for pedido ("pode fazer o bloc
 3. **Bug: o filme continua tocando ao sair.** Ao voltar do player, o vídeo segue tocando no fundo. Correção: ao apertar Voltar no player, encerrar o vídeo (gatilho `trigger:back` com `player:eject`). Paliativo até lá: o botão ⏏ no canto de baixo à esquerda para o vídeo.
 4. **Fundo do player:** usar o fundo do CatPlay (roxo/azul-noite) enquanto o vídeo carrega, em vez do cinza com ícone de play.
 
+5. **Layout mais simples (aprovado em 02/12/2026, desenho mostrado na conversa).**
+   - **Início:** só 3 botões grandes (TV ao vivo, Filmes, Séries, com "+N hoje") e uma fileira "Continuar assistindo". Sem textos extras e sem a página separada de novidades. Aviso de vencimento/teste em uma linha no topo.
+   - **TV ao vivo em uma tela só:** categorias numa coluna à esquerda e canais à direita. Cada canal mostra nome, "Agora: programa" e a barra de progresso.
+   - **Menu enxuto:** Início, TV ao vivo, Filmes, Séries e Pesquisar. Favoritos vira uma fileira no Início; Minha conta vai para a engrenagem.
+   - **Não mudar o login:** o teclado do usuário e da senha continua com letras e números, como está (o teclado só numérico foi recusado).
+
 ## Situação do Bloco 1 (implementado em 02/12/2026, falta testar na TV)
 - Itens 1 a 9: feitos em `js/app.js` e aprovados no teste automático com servidores simulados (`tests/teste.js`).
 - Item 10 (painel, aba "Testes e logins"): **não feito**. O painel fica no repositório do WM Player e o servidor de ativação ainda não existe. A TV já está pronta: registra o teste e consulta a ativação assim que `ativacao` for preenchido em `js/config.js` (contrato no README).
