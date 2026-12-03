@@ -5,6 +5,8 @@ Juntar pedidos em blocos e implementar só quando for pedido ("pode fazer o bloc
 ## Bloco 4 (anotado em 02/12/2026; aplicar só quando pedir)
 1. **Sempre buscar a versão nova sozinho.** Teste: o celular continuou na 1.1.0 mesmo com a 1.2.0 publicada (o MSX guardou a versão antiga). Correção: o `start.json` e o `plugin.html` passam a carregar os arquivos com um número de versão no endereço (ex.: `js/app.js?v=1.2.0`), trocado a cada publicação, e o `plugin.html` com aviso para não ficar guardado. Assim, basta fechar e abrir o MSX para pegar a versão nova, sem limpar cache.
 
+2. **Início sem "Continuar assistindo".** Tirar a fileira do Início (desenho mostrado na conversa). Fica: linha de saudação/aviso, os 3 botões grandes (TV ao vivo, Filmes, Séries com "+N hoje") e, embaixo, a fileira de Favoritos (com "Ver todos"). Sem favoritos, os 3 botões crescem e aparece um botão "Pesquisar canais, filmes e séries" no rodapé. O "continuar de onde parou" dentro do filme/série continua.
+
 ## Situação do Bloco 3 (implementado em 02/12/2026, versão 1.2.0, falta testar)
 - Item 1: no Android e Fire TV, o formato Automático abre o canal no player do aparelho (VLC, MX ou o player do sistema). Se nenhum abrir, o app avisa para instalar o VLC ou trocar o formato. Nas TVs LG e Samsung continua o HLS direto. Ainda não confirmado em aparelho.
 - Itens 2 e 3: canais passaram a usar a ação direta do MSX (sem o aviso ao plugin), com nome do canal + "Agora: programa" no player, fundo do CatPlay e logo pequeno do gatinho nas informações. Filmes e episódios continuam com "Continuar assistindo".
