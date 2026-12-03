@@ -2,6 +2,9 @@
 
 Juntar pedidos em blocos e implementar só quando for pedido ("pode fazer o bloco").
 
+## Bloco 2 (anotado em 02/12/2026; aplicar só quando pedir)
+1. **Bug: a tela não sai do login depois de entrar.** Teste na TV: o login funcionou (aviso "Conectado ao servidor UNION", passando pelo intermediário), mas a tela continuou no teclado. Causa provável: o comando `reload:menu` não troca o conteúdo que está aberto. Correção: usar `reload` (reinicia o app dentro do MSX) depois de entrar, conectar por DNS, sair da conta, continuar no teste, verificar ativação e atualizar dados. A sessão já fica salva, então ao reabrir o MSX o app entra direto (é o paliativo até aplicar).
+
 ## Situação do Bloco 1 (implementado em 02/12/2026, falta testar na TV)
 - Itens 1 a 9: feitos em `js/app.js` e aprovados no teste automático com servidores simulados (`tests/teste.js`).
 - Item 10 (painel, aba "Testes e logins"): **não feito**. O painel fica no repositório do WM Player e o servidor de ativação ainda não existe. A TV já está pronta: registra o teste e consulta a ativação assim que `ativacao` for preenchido em `js/config.js` (contrato no README).
