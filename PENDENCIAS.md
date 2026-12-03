@@ -34,4 +34,4 @@ Juntar pedidos em blocos e implementar só quando for pedido ("pode fazer o bloc
 - Meus clientes (login dos meus servidores) entram direto, sem teste e sem pagar. O teste de 3 dias é só para quem tem login de outro servidor (item 9).
 - Verificação técnica durante a construção (não é etapa à parte): confirmar que NOW, UNION e Hyper aceitam chamadas vindas de página web; se algum bloquear, usar um intermediário gratuito (Cloudflare Worker) só para ele.
 - O visual, a navegação e o player são os do MSX: recursos muito personalizados do app Android (segurar para avançar 30 s, troca automática de player) ficam de fora ou mais simples.
-- Endereço de início: testar `sticknowtv.github.io/catplay-msx`. Se o MSX só aceitar o domínio, a alternativa é renomear este repositório para `msx` (aí o cliente digita só `sticknowtv.github.io`).
+- Endereço de início: `sticknowtv.github.io` (decidido em 02/12/2026). Para isso o repositório foi renomeado de `catplay-msx` para `sticknowtv.github.io` (site principal da conta). O `catplay-site` continua em `sticknowtv.github.io/catplay-site`.

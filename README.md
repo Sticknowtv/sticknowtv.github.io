@@ -5,7 +5,7 @@ O cliente instala o MSX, coloca o endereço de início do CatPlay nas configura�
 
 ## Como o cliente configura
 No MSX: **Configurações › Parâmetro de início (Start Parameter) › Setup**, ligar o cadeado (HTTPS) e digitar:
-`sticknowtv.github.io/catplay-msx`
+`sticknowtv.github.io`
 
 ## Arquivos
 | Arquivo | Para que serve |
@@ -20,7 +20,7 @@ No MSX: **Configurações › Parâmetro de início (Start Parameter) › Setup*
 | `PENDENCIAS.md` | Blocos de trabalho. |
 
 - Os servidores (DNS) vêm do painel: `https://sticknowtv.github.io/catplay-site/api/config.json` (mesmo arquivo do app Android).
-- Publicado pelo GitHub Pages: `https://sticknowtv.github.io/catplay-msx/`.
+- Publicado pelo GitHub Pages como site principal da conta (repositório `sticknowtv.github.io`): `https://sticknowtv.github.io/`.
 
 ## Intermediário (Cloudflare Worker): por que e como ligar
 A página do CatPlay é HTTPS (o GitHub Pages obriga) e os servidores NOW, UNION e Hyper são HTTP.

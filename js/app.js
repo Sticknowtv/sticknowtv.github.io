@@ -21,7 +21,7 @@
             var h = String(global.location.href).split("#")[0].split("?")[0];
             return h.substring(0, h.lastIndexOf("/") + 1);
         } catch (e) {
-            return "https://sticknowtv.github.io/catplay-msx/";
+            return "https://sticknowtv.github.io/";
         }
     })();
 
