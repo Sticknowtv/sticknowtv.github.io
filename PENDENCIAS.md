@@ -3,9 +3,9 @@
 Juntar pedidos em blocos e implementar só quando for pedido ("pode fazer o bloco").
 
 ## Bloco 3 (anotado em 02/12/2026; aplicar só quando pedir)
-1. **Canais no celular Android:** testado em 02/12/2026, o formato "HLS pelo player do MSX" abriu o canal. O Automático (HLS direto) dá erro "source is not supported". Correção: no Android, o Automático passa a usar o player HLS do MSX; nos outros aparelhos continua o HLS direto até testar na TV.
+1. **Canais no celular Android:** testado em 02/12/2026. Automático (HLS direto): erro "source is not supported". HLS pelo player do MSX: começa a carregar e depois dá "HLS error: Fatal network error" (provável bloqueio do navegador ao buscar os pedaços do vídeo em HTTP/sem CORS). Falta testar "Player do aparelho (VLC/MX)" e "TS". Correção: deixar como padrão do Android o formato que funcionar.
 2. **Nome do canal no player:** na barra de baixo do player aparece o endereço (`hls.html?url=http...`, com usuário e senha do cliente) em vez do nome do canal. Mostrar o nome do canal (e o "Agora: programa", se houver). Também tira a senha da tela.
-3. **Fundo do player com o logo do canal esticado:** o player mostra o logo do canal enorme e borrado (o ícone de play cinza). Usar o fundo do CatPlay e, se possível, o logo pequeno.
+3. **Tirar a imagem de fundo do player (pedido do dono):** o player mostra o logo do canal enorme e borrado (o ícone de play cinza). Não usar o logo do canal como fundo; usar o fundo do CatPlay (roxo/azul-noite).
 
 ## Situação do Bloco 2 (implementado em 02/12/2026, versão 1.1.0, falta testar)
 - Itens 1 a 5 feitos e aprovados no teste automático.
