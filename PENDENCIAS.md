@@ -2,7 +2,19 @@
 
 Juntar pedidos em blocos e implementar só quando for pedido ("pode fazer o bloco").
 
-## Bloco 2 (anotado em 02/12/2026; aplicar só quando pedir)
+## Situação do Bloco 2 (implementado em 02/12/2026, versão 1.1.0, falta testar)
+- Itens 1 a 5 feitos e aprovados no teste automático.
+- Canais: em **Minha conta › Canais** dá para trocar o formato a cada toque: Automático (HLS) → TS → HLS pelo player do MSX → Player do aparelho (VLC/MX, só Android e Fire TV, abre o app de vídeo instalado). Testar qual funciona em cada aparelho e anotar aqui.
+- "Voltar encerra o vídeo" usa o gatilho `trigger:back` do MSX; se no aparelho o Voltar parar de funcionar no player, remover.
+
+### Conferir no aparelho
+1. Depois de entrar, a tela vai sozinha para o Início.
+2. Início com 3 botões grandes e a fileira Continuar assistindo (ou Favoritos).
+3. TV ao vivo: categorias à esquerda, canais à direita; trocar de categoria; "Todas".
+4. Canais: testar os 4 formatos em Minha conta.
+5. Filme: ao apertar Voltar, o vídeo para.
+
+## Bloco 2 (anotado em 02/12/2026)
 1. **Bug: a tela não sai do login depois de entrar.** Teste na TV: o login funcionou (aviso "Conectado ao servidor UNION", passando pelo intermediário), mas a tela continuou no teclado. Causa provável: o comando `reload:menu` não troca o conteúdo que está aberto. Correção: usar `reload` (reinicia o app dentro do MSX) depois de entrar, conectar por DNS, sair da conta, continuar no teste, verificar ativação e atualizar dados. A sessão já fica salva, então ao reabrir o MSX o app entra direto (é o paliativo até aplicar).
 
 2. **Bug: os canais não tocam.** (testado no MSX do celular Android) O player abre com fundo cinza e um ícone grande de play, e o canal não carrega. Filmes tocam. Causa provável: canal usa lista HLS (`.m3u8`), que o MSX carrega por dentro da página. Essa página é HTTPS e os servidores são HTTP, então a TV bloqueia. Filme é arquivo direto, por isso passa. Correção: tentar o canal em `.ts` e sem extensão, e pôr em Minha conta uma opção "Formato dos canais" (Automático / HLS / TS) para testar na TV qual funciona. Passar vídeo pelo intermediário da Cloudflare não serve (estoura o limite grátis e as regras deles).

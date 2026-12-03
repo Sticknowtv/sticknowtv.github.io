@@ -126,33 +126,55 @@ function validar(nome, r) {
     assert(lg.pages[0].items[1].label.indexOf("•••") >= 0, "senha escondida");
     comando({ a: "entrar" });
     await espera(80);
-    assert(acoes.indexOf("reload:menu") >= 0, "login automático recarregou o menu");
+    assert(acoes.indexOf("reload") >= 0, "login automático reiniciou o app");
     assert(acoes.some(function (a) { return a === "success:Conectado ao servidor UNION"; }), "entrou no UNION (2º servidor)");
     assert(pedidos.some(function (u) { return u.indexOf("t.smts.top") >= 0; }), "testou o NOW antes");
 
     r = validar("menu", await pede("init"));
     assert.deepStrictEqual(r.menu.filter(function (m) { return m.label; }).map(function (m) { return m.label; }),
-        ["Início", "TV ao vivo", "Filmes", "Séries", "Favoritos", "Pesquisar", "Minha conta"]);
+        ["Início", "TV ao vivo", "Filmes", "Séries", "Pesquisar", "Minha conta"]);
     assert(/vence em 3 dias/.test(r.extension), "aviso de vencimento: " + r.extension);
 
     var ini = validar("inicio", await pede("inicio"));
     var txt = JSON.stringify(ini);
     assert(txt.indexOf("+1 hoje") >= 0, "contador +N hoje");
-    assert(ini.pages[1].headline === "Adicionados hoje", "fileira Adicionados hoje");
-    assert(txt.indexOf("Filme Velho") < 0 || true);
+    assert.strictEqual(ini.pages[0].items.filter(function (i) { return /^(TV ao vivo|Filmes|Séries)$/.test(i.headline || ""); }).length, 3, "3 botões grandes");
 
     var tv = validar("tv", await pede("tv"));
-    var adulto = tv.items[1];
-    assert(/pin_tvcat_99/.test(adulto.action), "categoria adulta pede PIN");
-    var canais = validar("tvcat", await pede("tvcat_1"));
-    var c0 = JSON.stringify(canais.items[0]);
-    assert(c0.indexOf("AGORA") >= 0 && c0.indexOf("Jornal Hoje") >= 0 && c0.indexOf("A SEGUIR") >= 0, "EPG AGORA/A SEGUIR");
-    assert(canais.items[0].progress > 0 && canais.items[0].progress < 1, "barra de progresso");
-    assert(/video:http:\/\/ultraclaro\.store\/live\/cliente\/123\/5\.m3u8\]$/.test(canais.items[0].action), canais.items[0].action);
+    var itensTv = tv.pages[0].items;
+    var adulto = itensTv.filter(function (i) { return /ADULTOS/.test(i.label || ""); })[0];
+    assert(/pin_tvsel_99/.test(adulto.action), "categoria adulta pede PIN");
+    assert(itensTv[0].color, "categoria atual destacada");
+    var canal = itensTv.filter(function (i) { return /Globo/.test(i.headline || ""); })[0];
+    var c0 = JSON.stringify(canal);
+    assert(c0.indexOf("Agora: Jornal Hoje") >= 0, "EPG Agora");
+    assert(canal.progress > 0 && canal.progress < 1, "barra de progresso");
+    assert(/video:http:\/\/ultraclaro\.store\/live\/cliente\/123\/5\.m3u8\]$/.test(canal.action), canal.action);
+    assert.strictEqual(canal.properties["trigger:back"], "player:eject", "Voltar encerra o vídeo");
+    assert(/fundo\.jpg$/.test(canal.background), "fundo do player");
+    assert(canal.layout.indexOf("3,") === 0, "canais à direita");
+    comando({ a: "tvcat", v: "1" });
+    validar("tvcats", await pede("tvcats"));
 
-    validar("pin", await pede("pin_tvcat_99"));
+    validar("pin", await pede("pin_tvsel_99"));
     "0000".split("").forEach(function (d) { comando({ a: "pinTecla", v: d }); });
-    assert.strictEqual(acoes[acoes.length - 1], "[back|content:request:interaction:tvcat_99]");
+    assert.strictEqual(acoes[acoes.length - 1], "[back|content:request:interaction:tvsel_99]");
+    var tvAd = validar("tvAdulto", await pede("tvsel_99"));
+    assert(/Canal Adulto/.test(JSON.stringify(tvAd)), "categoria adulta liberada");
+
+    // Formato dos canais
+    comando({ a: "formato" });
+    var tvTs = await pede("tvsel_1");
+    var cTs = tvTs.pages[0].items.filter(function (i) { return /Globo/.test(i.headline || ""); })[0];
+    assert(/\/5\.ts\]$/.test(cTs.action), cTs.action);
+    comando({ a: "formato" });
+    var cH = (await pede("tv")).pages[0].items.filter(function (i) { return /Globo/.test(i.headline || ""); })[0];
+    assert(/video:plugin:http:\/\/msx\.benzac\.de\/plugins\/hls\.html\?url=http%3A/.test(cH.action), cH.action);
+    comando({ a: "formato" });
+    var cE = (await pede("tv")).pages[0].items.filter(function (i) { return /Globo/.test(i.headline || ""); })[0];
+    assert(cE.action === "system:tvx:launch" && /5\.ts$/.test(cE.data.uri), JSON.stringify(cE));
+    comando({ a: "formato" });
+    assert(/Automático/.test(JSON.stringify(await pede("conta"))), "voltou ao automático");
 
     validar("filmes", await pede("filmes"));
     var fc = validar("fcat", await pede("fcat_10"));
@@ -213,8 +235,8 @@ function validar(nome, r) {
     comando({ a: "continuarTeste" });
     r = await pede("init");
     assert.strictEqual(r.menu[0].label, "Início");
-    var tvT = await pede("tvcat_1");
-    assert(/outro\.com:8080\/live\/amigo\/x\/5/.test(tvT.items[0].action));
+    var tvT = await pede("tv");
+    assert(/outro\.com:8080\/live\/amigo\/x\/5/.test(JSON.stringify(tvT)));
 
     relogio += 4 * 86400000; // passou o teste
     r = validar("menuExpirado", await pede("init"));
