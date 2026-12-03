@@ -7,7 +7,7 @@
 
     var C = global.CATPLAY_CONFIG || {};
     var DIA = 86400000;
-    var VERSAO = "1.1.0";
+    var VERSAO = "1.2.0";
 
     var COR = {
         destaque: "#6A3FD1",   // roxo
@@ -568,34 +568,62 @@
     var PLUGIN_HLS = "http://msx.benzac.de/plugins/hls.html?url=";
     var FORMATOS = ["auto", "ts", "hlsjs", "externo"];
     var NOME_FORMATO = {
-        auto: "Automático (HLS)",
+        auto: "Automático",
         ts: "TS",
         hlsjs: "HLS pelo player do MSX",
         externo: "Player do aparelho (VLC/MX)"
     };
+
+    function ehAndroid() {
+        var a = aparelho();
+        return a === "Android TV" || a === "Fire TV";
+    }
 
     function formatoCanal() {
         var f = store.get("fmtCanal", "auto");
         return NOME_FORMATO[f] ? f : "auto";
     }
 
-    // Item que toca o vídeo e avisa o plugin (para "Continuar assistindo").
+    // Formato que vale de verdade: no Android o Automático usa o player do aparelho
+    // (o HLS pelo navegador falhou no teste de 02/12/2026).
+    function formatoEfetivo() {
+        var f = formatoCanal();
+        if (f === "auto" && ehAndroid()) { return "externo"; }
+        return f;
+    }
+
+    function nomeFormato() {
+        var f = formatoCanal();
+        if (f === "auto") { return "Automático" + (ehAndroid() ? " (player do aparelho)" : " (HLS)"); }
+        return NOME_FORMATO[f];
+    }
+
+    // Item que toca o vídeo. Filmes e episódios avisam o plugin (para "Continuar assistindo").
+    // Canais usam a ação direta, para o player mostrar o nome do canal e o fundo do CatPlay.
     function comVideo(item, r) {
-        var fmt = r.t === "c" ? formatoCanal() : "auto";
+        var fmt = r.t === "c" ? formatoEfetivo() : "auto";
         var url = urlVideo(r, fmt);
-        item.playerLabel = esc(r.t === "e" ? (r.sn + " - " + r.nome) : r.nome);
+        var rotulo = r.t === "e" ? (r.sn + " - " + r.nome) : r.nome;
+        if (r.t === "c" && r.agora) { rotulo += " · Agora: " + r.agora; }
+        item.playerLabel = esc(rotulo);
         item.background = BASE + "img/fundo.jpg";
         item.properties = r.t === "c" ?
             { "resume:position": "none" } :
             { "resume:key": "cp_" + r.t + "_" + r.id };
         item.properties["trigger:back"] = "player:eject";
-        if (fmt === "externo") {
-            item.action = "system:tvx:launch";
-            item.data = { a: "assistido", r: r, id: "cp_externo", uri: url, type: "video/*" };
+        if (r.t === "c") {
+            item.properties["info:image"] = BASE + "img/logo.png";
+            if (fmt === "externo") {
+                item.action = "system:tvx:launch";
+                item.data = { id: "cp_externo", uri: url, type: "video/*" };
+            } else if (fmt === "hlsjs") {
+                item.action = "video:plugin:" + PLUGIN_HLS + encodeURIComponent(url);
+            } else {
+                item.action = "video:" + url;
+            }
             return item;
         }
-        var video = fmt === "hlsjs" ? "video:plugin:" + PLUGIN_HLS + encodeURIComponent(url) : "video:" + url;
-        item.action = "[interaction:commit|" + video + "]";
+        item.action = "[interaction:commit|video:" + url + "]";
         item.data = { a: "assistido", r: r };
         return item;
     }
@@ -1134,6 +1162,7 @@
     function itemCanal(c, epg, y) {
         var r = { t: "c", id: c.stream_id, nome: c.name, img: c.stream_icon };
         var e = agoraESeguir(epg[c.stream_id]);
+        if (e.atual) { r.agora = corta(b64(e.atual.title), 40); }
         var texto, prog;
         if (e.atual) {
             var ini = num(e.atual.start_timestamp, 0) * 1000, fim = num(e.atual.stop_timestamp, 0) * 1000;
@@ -1560,7 +1589,7 @@
             itens.push({ type: "button", layout: "8," + y + ",4,1", label: "{ico:lock-outline} Bloquear adultos", action: "interaction:commit", data: { a: "bloquear" } });
             y++;
         }
-        itens.push({ type: "button", layout: "8," + y + ",4,1", label: "{ico:live-tv} Canais: " + NOME_FORMATO[formatoCanal()], action: "interaction:commit", data: { a: "formato" } });
+        itens.push({ type: "button", layout: "8," + y + ",4,1", label: "{ico:live-tv} Canais: " + nomeFormato(), action: "interaction:commit", data: { a: "formato" } });
         y++;
         if (s.modo === "teste") {
             itens.push({ type: "button", layout: "8," + y + ",4,1", label: "{ico:vpn-key} Ativação", action: "content:request:interaction:ativacao" });
@@ -1830,7 +1859,13 @@
     function Handler() {
         this.init = function () { };
         this.ready = function () { };
-        this.handleEvent = function () { };
+        this.handleEvent = function (d) {
+            try {
+                if (d && d.event === "app:result" && String(d.code) === "-2") {
+                    aviso("Nenhum player de vídeo abriu. Instale o VLC ou troque o formato em Minha conta › Canais.");
+                }
+            } catch (e) { }
+        };
         this.handleData = function (d) {
             try {
                 if (d && d.data && d.data.a) { tratarComando(d.data); }

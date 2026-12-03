@@ -2,7 +2,11 @@
 
 Juntar pedidos em blocos e implementar só quando for pedido ("pode fazer o bloco").
 
-## Bloco 3 (anotado em 02/12/2026; aplicar só quando pedir)
+## Situação do Bloco 3 (implementado em 02/12/2026, versão 1.2.0, falta testar)
+- Item 1: no Android e Fire TV, o formato Automático abre o canal no player do aparelho (VLC, MX ou o player do sistema). Se nenhum abrir, o app avisa para instalar o VLC ou trocar o formato. Nas TVs LG e Samsung continua o HLS direto. Ainda não confirmado em aparelho.
+- Itens 2 e 3: canais passaram a usar a ação direta do MSX (sem o aviso ao plugin), com nome do canal + "Agora: programa" no player, fundo do CatPlay e logo pequeno do gatinho nas informações. Filmes e episódios continuam com "Continuar assistindo".
+
+## Bloco 3 (anotado em 02/12/2026)
 1. **Canais no celular Android:** testado em 02/12/2026. Automático (HLS direto): erro "source is not supported". HLS pelo player do MSX: começa a carregar e depois dá "HLS error: Fatal network error" (provável bloqueio do navegador ao buscar os pedaços do vídeo em HTTP/sem CORS). Falta testar "Player do aparelho (VLC/MX)" e "TS". Correção: deixar como padrão do Android o formato que funcionar.
 2. **Nome do canal no player:** na barra de baixo do player aparece o endereço (`hls.html?url=http...`, com usuário e senha do cliente) em vez do nome do canal. Mostrar o nome do canal (e o "Agora: programa", se houver). Também tira a senha da tela.
 3. **Tirar a imagem de fundo do player (pedido do dono):** o player mostra o logo do canal enorme e borrado (o ícone de play cinza). Não usar o logo do canal como fundo; usar o fundo do CatPlay (roxo/azul-noite).

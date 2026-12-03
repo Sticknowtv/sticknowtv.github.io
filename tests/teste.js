@@ -12,7 +12,7 @@ var mem = {};
 var acoes = [];
 global.window = global;
 global.location = { href: "https://sticknowtv.github.io/catplay-msx/plugin.html", protocol: "https:" };
-global.navigator = { userAgent: "Mozilla/5.0 (Web0S; Linux/SmartTV)" };
+Object.defineProperty(global, "navigator", { value: { userAgent: "Mozilla/5.0 (Web0S; Linux/SmartTV)" }, writable: true, configurable: true });
 global.TVXServices = { storage: {
     get: function (k, d) { return k in mem ? mem[k] : d; },
     set: function (k, v) { mem[k] = String(v); },
@@ -149,7 +149,9 @@ function validar(nome, r) {
     var c0 = JSON.stringify(canal);
     assert(c0.indexOf("Agora: Jornal Hoje") >= 0, "EPG Agora");
     assert(canal.progress > 0 && canal.progress < 1, "barra de progresso");
-    assert(/video:http:\/\/ultraclaro\.store\/live\/cliente\/123\/5\.m3u8\]$/.test(canal.action), canal.action);
+    assert(/^video:http:\/\/ultraclaro\.store\/live\/cliente\/123\/5\.m3u8$/.test(canal.action), canal.action);
+    assert(/^Globo SP · Agora: Jornal Hoje$/.test(canal.playerLabel), "nome do canal no player: " + canal.playerLabel);
+    assert(/logo\.png$/.test(canal.properties["info:image"]));
     assert.strictEqual(canal.properties["trigger:back"], "player:eject", "Voltar encerra o vídeo");
     assert(/fundo\.jpg$/.test(canal.background), "fundo do player");
     assert(canal.layout.indexOf("3,") === 0, "canais à direita");
@@ -166,15 +168,20 @@ function validar(nome, r) {
     comando({ a: "formato" });
     var tvTs = await pede("tvsel_1");
     var cTs = tvTs.pages[0].items.filter(function (i) { return /Globo/.test(i.headline || ""); })[0];
-    assert(/\/5\.ts\]$/.test(cTs.action), cTs.action);
+    assert(/^video:.*\/5\.ts$/.test(cTs.action), cTs.action);
     comando({ a: "formato" });
     var cH = (await pede("tv")).pages[0].items.filter(function (i) { return /Globo/.test(i.headline || ""); })[0];
-    assert(/video:plugin:http:\/\/msx\.benzac\.de\/plugins\/hls\.html\?url=http%3A/.test(cH.action), cH.action);
+    assert(/^video:plugin:http:\/\/msx\.benzac\.de\/plugins\/hls\.html\?url=http%3A/.test(cH.action), cH.action);
     comando({ a: "formato" });
     var cE = (await pede("tv")).pages[0].items.filter(function (i) { return /Globo/.test(i.headline || ""); })[0];
     assert(cE.action === "system:tvx:launch" && /5\.ts$/.test(cE.data.uri), JSON.stringify(cE));
     comando({ a: "formato" });
-    assert(/Automático/.test(JSON.stringify(await pede("conta"))), "voltou ao automático");
+    assert(/Automático \(HLS\)/.test(JSON.stringify(await pede("conta"))), "voltou ao automático");
+    navigator.userAgent = "Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36";
+    var cA = (await pede("tv")).pages[0].items.filter(function (i) { return /Globo/.test(i.headline || ""); })[0];
+    assert(cA.action === "system:tvx:launch", "Android usa o player do aparelho no Automático");
+    assert(/player do aparelho/.test(JSON.stringify(await pede("conta"))));
+    navigator.userAgent = "Mozilla/5.0 (Web0S; Linux/SmartTV)";
 
     validar("filmes", await pede("filmes"));
     var fc = validar("fcat", await pede("fcat_10"));
