@@ -2,7 +2,12 @@
 
 Juntar pedidos em blocos e implementar só quando for pedido ("pode fazer o bloco").
 
-## Bloco 4 (anotado em 02/12/2026; aplicar só quando pedir)
+## Situação do Bloco 4 (implementado em 02/12/2026, versão 1.3.0, falta testar)
+- Itens 1 a 4 feitos e aprovados no teste automático.
+- Item 1: o `plugin.html` agora busca o `app.js` e o `config.js` sempre novos (com a hora no endereço). Esta primeira vez ainda pode precisar de "Limpar cache"; das próximas, basta fechar e abrir o MSX.
+- Séries: a lista de séries por categoria continua como antes (só a página da série mudou).
+
+## Bloco 4 (anotado em 02/12/2026)
 1. **Sempre buscar a versão nova sozinho.** Teste: o celular continuou na 1.1.0 mesmo com a 1.2.0 publicada (o MSX guardou a versão antiga). Correção: o `start.json` e o `plugin.html` passam a carregar os arquivos com um número de versão no endereço (ex.: `js/app.js?v=1.2.0`), trocado a cada publicação, e o `plugin.html` com aviso para não ficar guardado. Assim, basta fechar e abrir o MSX para pegar a versão nova, sem limpar cache.
 
 2. **Início sem "Continuar assistindo" e sem Favoritos (escolhido em 02/12/2026).** Tirar as duas fileiras do Início. Fica: linha de saudação/aviso no topo, os 3 botões grandes ocupando a tela (TV ao vivo, Filmes, Séries, com "+N hoje") e um botão "Pesquisar canais, filmes e séries" no rodapé. Favoritos volta para o menu lateral como item próprio (decidido em 02/12/2026), ficando: Início, TV ao vivo, Filmes, Séries, Favoritos, Pesquisar e Minha conta; o "continuar de onde parou" dentro do filme/série continua.

@@ -7,7 +7,7 @@
 
     var C = global.CATPLAY_CONFIG || {};
     var DIA = 86400000;
-    var VERSAO = "1.2.0";
+    var VERSAO = "1.3.0";
 
     var COR = {
         destaque: "#6A3FD1",   // roxo
@@ -42,6 +42,8 @@
         busca: { q: "", maius: false },
         pin: null,
         tvCat: null,
+        fCat: null,
+        temp: {},
         recarregar: false
     };
 
@@ -801,6 +803,7 @@
         m.menu.push(itemMenu("live-tv", "TV ao vivo", "tv"));
         m.menu.push(itemMenu("movie", "Filmes", "filmes"));
         m.menu.push(itemMenu("video-library", "Séries", "series"));
+        m.menu.push(itemMenu("star", "Favoritos", "favoritos"));
         m.menu.push(itemMenu("search", "Pesquisar", "pesquisar"));
         m.menu.push({ type: "separator" });
         if (et && et.situacao === "teste" && S.viuAtivacao) {
@@ -934,16 +937,16 @@
 
     function paginaInicio(cb) {
         resumo(function (r) {
-            var p1 = [];
+            var itens = [];
             var av = textoAviso();
             if (av) {
-                p1.push({
+                itens.push({
                     type: "button", layout: "0,0,12,1", color: COR.aviso,
                     label: "{ico:warning} " + av + (S.sess.modo === "teste" ? " · Ver código da TV" : ""),
                     action: S.sess.modo === "teste" ? "content:request:interaction:ativacao" : "content:request:interaction:conta"
                 });
             } else {
-                p1.push({ type: "space", layout: "0,0,12,1", headline: "Olá, " + esc(S.sess.u) });
+                itens.push({ type: "space", layout: "0,0,12,1", headline: "Olá, " + esc(S.sess.u) });
             }
             var cards = [
                 { t: "TV ao vivo", ic: "live-tv", id: "tv", c: r && r.live },
@@ -951,59 +954,15 @@
                 { t: "Séries", ic: "video-library", id: "series", c: r && r.series }
             ];
             for (var i = 0; i < cards.length; i++) {
-                p1.push({
-                    type: "default", layout: (i * 4) + ",1,4,2", color: i === 0 ? COR.destaque : COR.card,
-                    icon: cards[i].ic, iconSize: "medium", headline: cards[i].t,
+                itens.push({
+                    type: "default", layout: (i * 4) + ",1,4,4", color: i === 0 ? COR.destaque : COR.card,
+                    icon: cards[i].ic, iconSize: "large", headline: cards[i].t,
                     text: cards[i].c ? "{txt:msx-white:+" + cards[i].c.hoje + " hoje}" : "",
                     action: "content:request:interaction:" + cards[i].id
                 });
             }
-
-            var rec = store.get("rec", []), fav = store.get("fav", []);
-            var fileira = [], titulo = "", verTodos = "";
-            var k;
-            if (rec.length) {
-                titulo = "Continuar assistindo";
-                for (k = 0; k < rec.length; k++) { fileira.push(cartaoContinuar(rec[k])); }
-            } else if (fav.length) {
-                titulo = "Favoritos";
-                verTodos = "favoritos";
-                for (k = 0; k < fav.length; k++) { fileira.push(cartaoRegistro(fav[k])); }
-            }
-            if (fileira.length) {
-                p1.push({ type: "space", layout: "0,3,12,1", offset: "0,0.4,0,0", headline: titulo });
-                for (k = 0; k < fileira.length && k < 6; k++) {
-                    var it = fileira[k];
-                    if (k === 5 && verTodos && fileira.length > 6) {
-                        it = { icon: "apps", headline: "Ver todos", text: fileira.length + " títulos", action: "content:request:interaction:" + verTodos };
-                    }
-                    p1.push(cartaoPoster(it, k * 2, 4, 2, 2));
-                }
-            } else {
-                p1.push({ type: "default", layout: "0,4,12,2", color: "msx-glass", icon: "search", headline: "Procurando algo?", text: "Use Pesquisar no menu para achar canais, filmes e séries.", action: "content:request:interaction:pesquisar" });
-            }
-            var paginas = [{ items: p1 }];
-
-            // Segunda página: Favoritos (quando a primeira mostrou Continuar assistindo)
-            if (rec.length && fav.length) {
-                var p2 = [];
-                for (k = 0; k < fav.length && k < 12; k++) {
-                    var f = cartaoRegistro(fav[k]);
-                    if (k === 11 && fav.length > 12) {
-                        f = { icon: "apps", headline: "Ver todos", text: fav.length + " títulos", action: "content:request:interaction:favoritos" };
-                    }
-                    p2.push(cartaoPoster(f, (k % 6) * 2, Math.floor(k / 6) * 3, 2, 3));
-                }
-                paginas.push({ headline: "Favoritos", items: p2 });
-            }
-
-            cb({
-                cache: false,
-                type: "pages",
-                headline: "Início",
-                background: BASE + "img/fundo.jpg",
-                pages: paginas
-            });
+            itens.push({ type: "button", layout: "0,5,12,1", label: "{ico:search} Pesquisar canais, filmes e séries", action: "content:request:interaction:pesquisar" });
+            cb({ cache: false, type: "pages", headline: "Início", background: BASE + "img/fundo.jpg", pages: [{ items: itens }] });
         });
     }
 
@@ -1216,15 +1175,102 @@
         };
     }
 
-    function paginaFilmesCat(catId, cb) {
-        apiConta({ action: "get_vod_streams", category_id: catId }, function (err, j) {
-            if (err || !j || j.length === undefined) {
-                cb(paginaMensagem("Filmes", "Não foi possível carregar os filmes.", [{ label: "Tentar de novo", action: "reload:content" }]));
+    function categoriasFilmes(cb) {
+        if (S.cache.fCats) { cb(null, S.cache.fCats); return; }
+        apiConta({ action: "get_vod_categories" }, function (err, j) {
+            if (err || !j || j.length === undefined) { cb(err || "vazio"); return; }
+            S.cache.fCats = j;
+            cb(null, j);
+        });
+    }
+
+    function acaoCategoriaFilme(c, saindoDaLista) {
+        if (ADULTO.test(c.category_name || "") && !S.desbloqueado) {
+            return { action: (saindoDaLista ? "[back|" : "[") + "content:request:interaction:pin_fsel_" + encodeURIComponent(c.category_id) + "]" };
+        }
+        return {
+            action: saindoDaLista ? "[interaction:commit|back|reload:content]" : "[interaction:commit|reload:content]",
+            data: { a: "fcat", v: c.category_id }
+        };
+    }
+
+    // Filmes: faixa de categorias em cima, capas com o nome embaixo.
+    function paginaFilmes(cb) {
+        categoriasFilmes(function (err, cats) {
+            if (err) {
+                cb(paginaMensagem("Filmes", "Não foi possível carregar as categorias. Verifique a internet e tente de novo.", [{ label: "Tentar de novo", action: "reload:content" }]));
                 return;
             }
+            if (!cats.length) { cb(paginaMensagem("Filmes", "Nenhuma categoria encontrada.")); return; }
+            var idx = -1, i;
+            for (i = 0; i < cats.length; i++) { if (String(cats[i].category_id) === String(S.fCat)) { idx = i; } }
+            if (idx < 0 || (ADULTO.test(cats[idx].category_name || "") && !S.desbloqueado)) {
+                idx = 0;
+                for (i = 0; i < cats.length; i++) { if (!ADULTO.test(cats[i].category_name || "")) { idx = i; break; } }
+                S.fCat = cats[idx].category_id;
+            }
+            var ini = Math.max(0, Math.min(idx - 1, cats.length - 3)), faixa = [];
+            for (i = ini; i < cats.length && faixa.length < 3; i++) {
+                var bt = acaoCategoriaFilme(cats[i], false);
+                bt.type = "button";
+                bt.layout = (faixa.length * 3) + ",0,3,1";
+                bt.label = (ADULTO.test(cats[i].category_name || "") ? "{ico:lock} " : "") + corta(cats[i].category_name, 20);
+                if (i === idx) { bt.color = COR.destaque; }
+                faixa.push(bt);
+            }
+            faixa.push({ type: "button", layout: "9,0,3,1", label: "{ico:list} Todas (" + cats.length + ")", action: "content:request:interaction:fcats" });
+
+            apiConta({ action: "get_vod_streams", category_id: S.fCat }, function (err2, j) {
+                var filmes = (!err2 && j && j.length !== undefined) ? j : null;
+                var paginas = [], pag = null;
+                function novaPagina() {
+                    pag = { items: [] };
+                    for (var q = 0; q < faixa.length; q++) {
+                        var copia = {};
+                        for (var kk in faixa[q]) { if (faixa[q].hasOwnProperty(kk)) { copia[kk] = faixa[q][kk]; } }
+                        pag.items.push(copia);
+                    }
+                    paginas.push(pag);
+                }
+                if (!filmes || !filmes.length) {
+                    novaPagina();
+                    pag.items.push({ type: "default", layout: "0,1,12,5", color: "msx-glass", icon: "info", headline: corta(cats[idx].category_name, 40), text: filmes ? "Nenhum filme nesta categoria." : "Não foi possível carregar os filmes." });
+                }
+                for (var k = 0; filmes && k < filmes.length && k < 1200; k++) {
+                    if (k % 6 === 0) { novaPagina(); }
+                    var x = (k % 6) * 2, f = filmes[k];
+                    var capa = cartaoFilme(f);
+                    delete capa.titleFooter;
+                    capa.type = "default";
+                    capa.color = "msx-glass";
+                    capa.imageFiller = "cover";
+                    capa.layout = x + ",1,2,4";
+                    pag.items.push(capa);
+                    pag.items.push({ type: "space", layout: x + ",5,2,1", alignment: "center", text: corta(f.name, 28) });
+                }
+                cb({
+                    cache: false,
+                    type: "pages",
+                    headline: "Filmes · " + corta(cats[idx].category_name, 30),
+                    extension: filmes ? filmes.length + " filmes" : "",
+                    background: BASE + "img/fundo.jpg",
+                    pages: paginas
+                });
+            });
+        });
+    }
+
+    function paginaTodasCategoriasFilmes(cb) {
+        categoriasFilmes(function (err, cats) {
+            if (err) { cb(paginaMensagem("Filmes", "Não foi possível carregar as categorias.")); return; }
             var itens = [];
-            for (var i = 0; i < j.length && i < 2000; i++) { itens.push(cartaoFilme(j[i])); }
-            cb(grade("Filmes", itens, "Nenhum filme nesta categoria."));
+            for (var i = 0; i < cats.length; i++) {
+                var bt = acaoCategoriaFilme(cats[i], true);
+                bt.label = (ADULTO.test(cats[i].category_name || "") ? "{ico:lock} " : "{ico:movie} ") + corta(cats[i].category_name, 34);
+                if (String(cats[i].category_id) === String(S.fCat)) { bt.color = COR.destaque; }
+                itens.push(bt);
+            }
+            cb(listaBotoes("Categorias de filmes", itens));
         });
     }
 
@@ -1304,41 +1350,101 @@
                 return;
             }
             var inf = j.info || {};
-            var nome = inf.name || "Série", capa = inf.cover || inf.backdrop_path && inf.backdrop_path[0];
+            var nome = inf.name || "Série", capa = inf.cover || (inf.backdrop_path && inf.backdrop_path[0]);
             var temps = temporadas(j);
             var fav = ehFavorito({ t: "s", id: id });
             var ultimo = acharRecenteSerie(id);
+            S.temp = S.temp || {};
+            var atual = S.temp[id];
+            if (!atual || !j.episodes[atual]) { atual = ultimo && j.episodes[ultimo.temp] ? ultimo.temp : temps[0]; S.temp[id] = atual; }
             var itens = [
-                { type: "default", layout: "0,0,3,6", color: "msx-glass", image: img(capa), imageFiller: "cover" },
+                { type: "default", layout: "0,0,3,4", color: "msx-glass", image: img(capa), imageFiller: "cover" },
                 {
-                    type: "default", layout: "3,0,9,3", color: "msx-glass",
+                    type: "default", layout: "3,0,9,2", color: "msx-glass",
                     headline: esc(nome),
                     text: [
                         "{txt:msx-white-soft:" + linhaInfo([inf.releaseDate ? String(inf.releaseDate).substring(0, 4) : "", inf.rating ? "Nota " + inf.rating : "", temps.length + (temps.length === 1 ? " temporada" : " temporadas"), inf.genre]) + "}",
-                        "",
-                        corta(inf.plot || "Sem sinopse.", 450)
+                        corta(inf.plot || "Sem sinopse.", 260)
                     ]
-                },
-                { type: "button", layout: "3,3,4,1", label: fav ? "{ico:star} Nos favoritos (remover)" : "{ico:star-border} Adicionar aos favoritos", action: "interaction:commit", data: { a: "fav", r: { t: "s", id: id, nome: nome, img: capa } } }
+                }
             ];
+            var xf = 3;
             if (ultimo) {
-                itens.push(comVideo({ type: "button", layout: "7,3,5,1", color: COR.destaque, label: "{ico:play-arrow} Continuar T" + ultimo.temp + " E" + ultimo.ep }, ultimo));
+                itens.push(comVideo({ type: "button", layout: "3,2,5,1", color: COR.destaque, label: "{ico:play-arrow} Continuar T" + ultimo.temp + " E" + ultimo.ep }, ultimo));
+                xf = 8;
             }
-            var paginas = [{ items: itens }];
-            var extra = [];
-            for (var i = 0; i < temps.length; i++) {
-                var bt = { type: "button", label: "Temporada " + esc(temps[i]), action: "content:request:interaction:temp_" + id + "_" + encodeURIComponent(temps[i]) };
-                if (i < 6) {
-                    bt.layout = (3 + (i % 3) * 3) + "," + (4 + Math.floor(i / 3)) + ",3,1";
-                    itens.push(bt);
+            itens.push({ type: "button", layout: xf + ",2," + (xf === 3 ? 5 : 4) + ",1", label: fav ? "{ico:star} Nos favoritos" : "{ico:star-border} Favoritar", action: "interaction:commit", data: { a: "fav", r: { t: "s", id: id, nome: nome, img: capa } } });
+
+            // temporadas: até 4 botões (ou 3 + "Todas")
+            var maxBt = temps.length > 4 ? 3 : 4, pos = 0, t;
+            for (t = 0; t < temps.length; t++) { if (temps[t] === atual) { pos = t; } }
+            var ini = Math.max(0, Math.min(pos - 1, temps.length - maxBt));
+            for (t = ini; t < temps.length && t < ini + maxBt; t++) {
+                itens.push({
+                    type: "button", layout: (3 + (t - ini) * 2) + ",3,2,1",
+                    color: temps[t] === atual ? COR.destaque : undefined,
+                    label: "T" + esc(temps[t]),
+                    action: "[interaction:commit|reload:content]",
+                    data: { a: "temp", sid: id, v: temps[t] }
+                });
+            }
+            if (temps.length > 4) {
+                itens.push({ type: "button", layout: "9,3,3,1", label: "{ico:list} Todas (" + temps.length + ")", action: "content:request:interaction:temps_" + id });
+            }
+
+            var eps = j.episodes[atual] || [], paginas = [{ items: itens }], pag = null;
+            if (!eps.length) {
+                itens.push({ type: "space", layout: "0,4,12,1", text: "{txt:msx-white-soft:Nenhum episódio nesta temporada.}" });
+            }
+            for (var e = 0; e < eps.length; e++) {
+                var it = itemEpisodio(inf, id, atual, eps[e], e);
+                if (e < 4) {
+                    it.layout = ((e % 2) * 6) + "," + (4 + Math.floor(e / 2)) + ",6,1";
+                    itens.push(it);
                 } else {
-                    var n = i - 6;
-                    bt.layout = ((n % 4) * 3) + "," + Math.floor((n % 24) / 4) + ",3,1";
-                    if (n % 24 === 0) { extra = []; paginas.push({ headline: "Mais temporadas", items: extra }); }
-                    extra.push(bt);
+                    var n = e - 4;
+                    if (n % 12 === 0) { pag = { headline: esc(nome) + " · Temporada " + esc(atual), items: [] }; paginas.push(pag); }
+                    it.layout = ((n % 2) * 6) + "," + Math.floor((n % 12) / 2) + ",6,1";
+                    pag.items.push(it);
                 }
             }
-            cb({ cache: false, type: "pages", headline: esc(nome), background: BASE + "img/fundo.jpg", pages: paginas });
+            for (var q = 0; q < itens.length; q++) { if (itens[q].color === undefined) { delete itens[q].color; } }
+            cb({
+                cache: false, type: "pages", headline: esc(nome),
+                extension: "Temporada " + esc(atual) + " · " + eps.length + (eps.length === 1 ? " episódio" : " episódios"),
+                background: BASE + "img/fundo.jpg", pages: paginas
+            });
+        });
+    }
+
+    function itemEpisodio(inf, sid, temp, e, i) {
+        var ei = e.info || {};
+        var r = {
+            t: "e", id: e.id, nome: e.title || ("Episódio " + e.episode_num), img: ei.movie_image || inf.cover,
+            ext: e.container_extension || "mp4", sid: sid, sn: inf.name || "", temp: temp, ep: e.episode_num
+        };
+        return comVideo({
+            type: "default",
+            color: "msx-glass",
+            headline: "E" + pad(num(e.episode_num, i + 1)) + " · " + corta(e.title || "", 50),
+            text: "{txt:msx-white-soft:" + esc(ei.duration || "") + "}"
+        }, r);
+    }
+
+    function paginaTodasTemporadas(sid, cb) {
+        infoSerie(sid, function (err, j) {
+            if (err) { cb(paginaMensagem("Série", "Não foi possível carregar as temporadas.")); return; }
+            var temps = temporadas(j), itens = [];
+            for (var t = 0; t < temps.length; t++) {
+                itens.push({
+                    label: "Temporada " + esc(temps[t]) + " · " + (j.episodes[temps[t]] || []).length + " episódios",
+                    color: S.temp && S.temp[sid] === temps[t] ? COR.destaque : undefined,
+                    action: "[interaction:commit|back|reload:content]",
+                    data: { a: "temp", sid: sid, v: temps[t] }
+                });
+                if (itens[t].color === undefined) { delete itens[t].color; }
+            }
+            cb(listaBotoes(esc((j.info && j.info.name) || "Série") + " · Temporadas", itens));
         });
     }
 
@@ -1736,6 +1842,11 @@
             fazerLogin();
         } else if (a === "conectar") {
             fazerConexaoDns();
+        } else if (a === "fcat") {
+            S.fCat = d.v;
+        } else if (a === "temp") {
+            S.temp = S.temp || {};
+            S.temp[d.sid] = d.v;
         } else if (a === "tvcat") {
             S.tvCat = d.v;
         } else if (a === "formato") {
@@ -1840,16 +1951,19 @@
         if (id === "novos") { paginaNovos(cb); return; }
         if (id === "tv") { paginaTv(cb); return; }
         if (id === "tvcats") { paginaTodasCategoriasTv(cb); return; }
-        if (id === "filmes" || id === "series") { paginaCategorias(id, cb); return; }
+        if (id === "filmes") { paginaFilmes(cb); return; }
+        if (id === "fcats") { paginaTodasCategoriasFilmes(cb); return; }
+        if (id === "series") { paginaCategorias(id, cb); return; }
         if (id === "favoritos") { paginaFavoritos(cb); return; }
         if (id === "pesquisar") { paginaPesquisar(cb); return; }
         var m;
         if ((m = /^tvsel_(.+)$/.exec(id))) { S.tvCat = decodeURIComponent(m[1]); paginaTv(cb); return; }
-        if ((m = /^fcat_(.+)$/.exec(id))) { paginaFilmesCat(decodeURIComponent(m[1]), cb); return; }
+        if ((m = /^fsel_(.+)$/.exec(id))) { S.fCat = decodeURIComponent(m[1]); paginaFilmes(cb); return; }
+        if ((m = /^temps_(.+)$/.exec(id))) { paginaTodasTemporadas(m[1], cb); return; }
         if ((m = /^scat_(.+)$/.exec(id))) { paginaSeriesCat(decodeURIComponent(m[1]), cb); return; }
         if ((m = /^f_(.+)$/.exec(id))) { paginaFilme(m[1], cb); return; }
         if ((m = /^s_(.+)$/.exec(id))) { paginaSerie(m[1], cb); return; }
-        if ((m = /^temp_([^_]+)_(.+)$/.exec(id))) { paginaTemporada(m[1], decodeURIComponent(m[2]), cb); return; }
+        if ((m = /^temp_([^_]+)_(.+)$/.exec(id))) { S.temp = S.temp || {}; S.temp[m[1]] = decodeURIComponent(m[2]); paginaSerie(m[1], cb); return; }
         cb(paginaMensagem("CatPlay Lite", "Página não encontrada."));
     }
 

@@ -132,7 +132,7 @@ function validar(nome, r) {
 
     r = validar("menu", await pede("init"));
     assert.deepStrictEqual(r.menu.filter(function (m) { return m.label; }).map(function (m) { return m.label; }),
-        ["Início", "TV ao vivo", "Filmes", "Séries", "Pesquisar", "Minha conta"]);
+        ["Início", "TV ao vivo", "Filmes", "Séries", "Favoritos", "Pesquisar", "Minha conta"]);
     assert(/vence em 3 dias/.test(r.extension), "aviso de vencimento: " + r.extension);
 
     var ini = validar("inicio", await pede("inicio"));
@@ -183,9 +183,17 @@ function validar(nome, r) {
     assert(/player do aparelho/.test(JSON.stringify(await pede("conta"))));
     navigator.userAgent = "Mozilla/5.0 (Web0S; Linux/SmartTV)";
 
-    validar("filmes", await pede("filmes"));
-    var fc = validar("fcat", await pede("fcat_10"));
-    assert(fc.items[0].titleFooter.indexOf("{") < 0, "chaves escapadas");
+    var fl = validar("filmes", await pede("filmes"));
+    var fItens = fl.pages[0].items;
+    assert(/Lançamentos/.test(fItens[0].label) && fItens[0].color, "faixa de categorias com a atual destacada");
+    assert(/Todas/.test(fItens.filter(function (i) { return /Todas/.test(i.label || ""); })[0].label));
+    var capa1 = fItens.filter(function (i) { return /f_100$/.test(i.action || ""); })[0];
+    assert(capa1 && capa1.layout === "0,1,2,4", "capa embaixo da faixa");
+    var nome1 = fItens.filter(function (i) { return i.type === "space" && /Filme Novo/.test(i.text || ""); })[0];
+    assert(nome1 && nome1.text.indexOf("{") < 0 && nome1.layout === "0,5,2,1", "nome embaixo da capa, chaves escapadas");
+    comando({ a: "fcat", v: "10" });
+    validar("fcats", await pede("fcats"));
+    validar("fsel", await pede("fsel_10"));
     var f = validar("filme", await pede("f_100"));
     var play = f.pages[0].items[2];
     assert(/movie\/cliente\/123\/100\.mkv/.test(play.action), play.action);
@@ -195,13 +203,20 @@ function validar(nome, r) {
     assert.strictEqual(fav.items.length, 1);
 
     var se = validar("serie", await pede("s_200"));
-    var t1 = se.pages[0].items.filter(function (i) { return /Temporada 1/.test(i.label || ""); })[0];
-    assert(t1, "botão temporada");
-    var ep = validar("temp", await pede("temp_200_1"));
-    assert(/series\/cliente\/123\/900\.mp4/.test(ep.items[0].action));
-    comando(ep.items[0].data);
+    var sItens = se.pages[0].items;
+    var t1 = sItens.filter(function (i) { return /^T1$/.test(i.label || ""); })[0];
+    assert(t1 && t1.color, "botão T1 destacado");
+    assert(sItens.filter(function (i) { return /^T2$/.test(i.label || ""); }).length === 1, "botão T2");
+    var ep1 = sItens.filter(function (i) { return /E01/.test(i.headline || ""); })[0];
+    assert(ep1 && /series\/cliente\/123\/900\.mp4/.test(ep1.action), "episódio na mesma tela");
+    comando(ep1.data);
+    comando({ a: "temp", sid: "200", v: "2" });
+    var seT2 = validar("serieT2", await pede("s_200"));
+    assert(/Nenhum episódio/.test(JSON.stringify(seT2)), "trocou para T2 na mesma tela");
+    comando({ a: "temp", sid: "200", v: "1" });
     var ini2 = validar("inicio2", await pede("inicio"));
-    assert(JSON.stringify(ini2).indexOf("Continuar") >= 0, "Continuar assistindo");
+    assert(JSON.stringify(ini2).indexOf("Continuar") < 0, "Início sem Continuar assistindo");
+    assert(/Pesquisar canais/.test(JSON.stringify(ini2)), "botão Pesquisar no Início");
     var se2 = validar("serie2", await pede("s_200"));
     assert(JSON.stringify(se2).indexOf("Continuar T1 E1") >= 0);
 
