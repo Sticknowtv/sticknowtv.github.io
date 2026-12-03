@@ -1,5 +1,6 @@
 {
     "name": "CatPlay Lite",
-    "version": "0.1.0",
-    "parameter": "menu:https://sticknowtv.github.io/catplay-msx/data/menu.json"
+    "version": "1.0.0",
+    "parameter": "menu:request:interaction:init@{PREFIX}{SERVER}/plugin.html",
+    "note": "Precisa do Media Station X 0.1.97 ou mais novo."
 }

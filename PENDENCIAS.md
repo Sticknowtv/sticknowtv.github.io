@@ -2,7 +2,23 @@
 
 Juntar pedidos em blocos e implementar só quando for pedido ("pode fazer o bloco").
 
-## Bloco 1 (anotado em 02/12/2026; aplicar só quando pedir)
+## Situação do Bloco 1 (implementado em 02/12/2026, falta testar na TV)
+- Itens 1 a 9: feitos em `js/app.js` e aprovados no teste automático com servidores simulados (`tests/teste.js`).
+- Item 10 (painel, aba "Testes e logins"): **não feito**. O painel fica no repositório do WM Player e o servidor de ativação ainda não existe. A TV já está pronta: registra o teste e consulta a ativação assim que `ativacao` for preenchido em `js/config.js` (contrato no README).
+- Enquanto não houver servidor de ativação, o teste de 3 dias é contado só na TV (sair e entrar de novo não reinicia o teste) e o botão "Já ativei, verificar" avisa que a verificação ainda não está disponível.
+- Verificação técnica: os três servidores são HTTP e a página é HTTPS, então a TV bloqueia o acesso direto. Por isso foi criado o intermediário em `cloudflare/worker.js`, que precisa ser publicado e ter o endereço colado em `proxy` no `js/config.js` (passo a passo no README). O app tenta direto e, se não der, usa o intermediário.
+- Simplificações em relação ao Android: o EPG (AGORA/A SEGUIR) aparece na lista de canais, sem miniatura de vídeo, porque o MSX não avisa o plugin qual canal está em foco. O guia carrega para os 48 primeiros canais de cada categoria. "Continuar de onde parou" usa o recurso de retomar do próprio MSX. O logo do gatinho é provisório (`img/logo.png`); para usar o oficial, é só trocar o arquivo.
+
+### Conferir na TV
+1. Abre a tela "Entrar" e o teclado funciona.
+2. O login de um cliente entra sozinho no servidor certo (depende do intermediário).
+3. Início com os cards "+N hoje", Adicionados hoje e Continuar assistindo.
+4. TV ao vivo: AGORA/A SEGUIR e o vídeo abre em tela cheia.
+5. Filme, série e episódio tocam, e ao reabrir oferecem continuar de onde parou.
+6. Categoria adulta pede PIN (0000).
+7. Login de outro servidor: pede DNS e mostra o código da TV.
+
+## Bloco 1 (anotado em 02/12/2026)
 1. **Login com servidor automático.** Tela de login (usuário e senha) no MSX. Ler a lista de servidores do `config.json` do painel e testar o login em cada um, na ordem; entrar no primeiro que aceitar e guardar a escolha. Próximas vezes: entra direto. Troca de DNS no painel vale sozinha.
 2. **Menu lateral:** Início, TV ao vivo, Filmes, Séries, Favoritos, Pesquisar, Minha conta (com o logo do gatinho e "CatPlay Lite").
 3. **Início:** cards TV ao vivo, Filmes e Séries com "+N hoje", "N novos na semana", fileiras "Adicionados hoje" e "Continuar assistindo".
