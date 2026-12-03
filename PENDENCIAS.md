@@ -2,6 +2,9 @@
 
 Juntar pedidos em blocos e implementar só quando for pedido ("pode fazer o bloco").
 
+## Bloco 5 (anotado em 02/12/2026; aplicar só quando pedir)
+1. **Séries em 1 tela com as categorias na lateral.** Hoje a lista de séries abre primeiro as categorias e depois as capas. Mudar para: categorias numa coluna à esquerda (como a TV ao vivo: a atual destacada, até 5 + "Todas"), capas das séries à direita com o nome embaixo. Trocar de categoria muda as capas na mesma tela. Categoria adulta pede PIN. A página de cada série continua como no Bloco 4.
+
 ## Situação do Bloco 4 (implementado em 02/12/2026, versão 1.3.0, falta testar)
 - Itens 1 a 4 feitos e aprovados no teste automático.
 - Item 1: o `plugin.html` agora busca o `app.js` e o `config.js` sempre novos (com a hora no endereço). Esta primeira vez ainda pode precisar de "Limpar cache"; das próximas, basta fechar e abrir o MSX.
