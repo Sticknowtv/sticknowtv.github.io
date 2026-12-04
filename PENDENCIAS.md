@@ -1,5 +1,9 @@
 # Pendências – CatPlay Lite
 
+## Bloco 1 da versão 2 (anotado em 04/12/2026; aplicar só quando pedir)
+1. **Bug: o botão Voltar do controle sai do app** (TV LG, aberto pelo MSX) em vez de voltar para a tela anterior. Causa provável: na LG, o Voltar faz o navegador "voltar uma página", o que sai do CatPlay direto para o MSX. Correção: o app passa a registrar cada tela no histórico do navegador (History API) e trata o "voltar" como volta de tela; só no Início o Voltar sai para o MSX. Vale também para fechar o PIN e sair da tela cheia.
+2. **Tela "Link Validation" do MSX** ao abrir o app: não há opção documentada no MSX para tirar. Conferir se a Union TV também mostra essa tela e se há opção nas configurações do MSX.
+
 ## Versão 2.0.0 – app próprio aberto pelo MSX (feito em 04/12/2026, falta testar na TV)
 Decisão do dono (04/12/2026): refazer no modelo da Union TV (o MSX só abre o app com `link:`), apagando as telas nativas do MSX, com o tema 18 "Ardósia" e os gatinhos.
 - Feito e conferido em navegador com servidores simulados (capturas na conversa): login com servidor automático, login de outro servidor (DNS + teste de 3 dias + código da TV), Início (TV ao vivo, Filmes, Séries, Ajustes, Recarregar, relógio, versão e código), TV ao vivo em 3 colunas (categorias com quantidade, canais com número/logo/estrela, prévia tocando + guia AGORA/A SEGUIR), tela cheia com troca de canal, Filmes e Séries (categorias + capas 6 por linha, Pesquisar, Continuar assistindo, Favoritos), detalhe do filme (Assistir/Continuar/Favoritar), série (temporadas e episódios na mesma tela), Ajustes (informações da conta e do aparelho, formato dos canais, trocar PIN, sair), PIN 0000 nas categorias adultas, aviso de vencimento.
