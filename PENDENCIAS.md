@@ -1,5 +1,8 @@
 # Pendências – CatPlay Lite
 
+## Bloco 3 da versão 2 (anotado em 04/12/2026; aplicar só quando pedir)
+1. **Conteúdos adicionados no dia e na semana.** Em Filmes e Séries, no topo da coluna de categorias (abaixo de Pesquisar/Continuar/Favoritos): "Adicionados hoje (N)" e "Novos da semana (N)", com as capas mais novas primeiro. No Início, mostrar "+N hoje" embaixo dos botões Filmes e Séries. Usa a data de inclusão que o servidor informa (filmes: "added"; séries: "last_modified"). Precisa baixar a lista completa uma vez (pode demorar alguns segundos em servidores grandes); fica guardada enquanto o app estiver aberto.
+
 ## Situação do Bloco 2 da versão 2 (aplicado em 04/12/2026, versão 2.2.0, falta testar na TV)
 - Itens 1 a 4 feitos e conferidos no navegador: botões sem zoom (sem corte); "Voltar" do topo selecionável com ▲ (TV, Filmes, Séries, detalhe, Ajustes); nome só "CatPlay"; na TV ao vivo passar pelos canais só mostra o guia, OK toca na prévia e OK de novo abre a tela cheia.
 - Extra (oferecido e aceito com "aplicar tudo"): fundo dos logos dos canais em cinza escuro, para logos claros não sumirem.
