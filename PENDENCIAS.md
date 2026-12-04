@@ -2,6 +2,10 @@
 
 Juntar pedidos em blocos e implementar só quando for pedido ("pode fazer o bloco").
 
+## Bloco 6 (anotado em 04/12/2026; aplicar só quando pedir)
+1. **Ícones de gatinho (desenho próprio, escolhido em 04/12/2026).** Seis ícones: TV ao vivo (gatinho com TV), Filmes (claquete), Séries (pipoca), Favoritos (estrela), Pesquisar (lupa), Minha conta (engrenagem). Usar nos 3 botões grandes do Início e no menu lateral (o MSX aceita imagem no item do menu, 32×48 px). Caprichar no desenho final e salvar como imagem em `img/icones/`.
+2. **Cores:** a escolher (opções 1 a 12 mostradas na conversa). O gatinho acompanha a cor de destaque escolhida.
+
 ## Situação do Bloco 5 (implementado em 04/12/2026, versão 1.4.0, falta testar)
 - TV ao vivo, Filmes e Séries usam o **menu lateral do MSX** para as categorias (todas, descendo com o controle). Abre pelos 3 botões do Início ou pelo botão "Categorias" no conteúdo. "Voltar ao menu" no topo traz o menu principal. Filmes entrou junto (o dono perguntou se dava para fazer igual em Filmes e Séries).
 - Canais em grade de logos (4 por linha, logo inteiro, nome embaixo). Filmes e séries em capas com o nome embaixo (tipo `separate` do MSX).
