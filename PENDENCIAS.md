@@ -5,6 +5,8 @@
 
 2. **Botão "Voltar" selecionável no topo.** Hoje o "‹ Voltar" de cima só funciona com toque/ponteiro; pelo controle não dá para chegar nele. Fazer ele selecionável: na página do filme/série, ao apertar ▲ a partir dos botões de cima, a seleção vai para o "Voltar" do topo; OK volta para a tela anterior. Aplicar o mesmo em TV ao vivo, Filmes, Séries e Ajustes (▲ a partir do primeiro item da coluna da esquerda).
 
+3. **Nome só "CatPlay"** (sem "Lite") no app inteiro e na tela de entrada do MSX: topo das telas, título da página, botão "Abrir CatPlay", nome no Start Parameter (start.json) e textos.
+
 ## Situação do Bloco 1 da versão 2 (aplicado em 04/12/2026, versão 2.1.0, falta testar na TV)
 - Itens 1 a 5 feitos e conferidos no navegador: Voltar vai de tela em tela pelo histórico (no Início sai para o MSX); capas e episódios rolam até o fim; episódios ocupam a tela toda (~7 por vez); listas sem zoom e com folga (sem corte); ícones desenhados em SVG no lugar dos símbolos.
 - Item 6 (Link Validation): sem mudança no código; continua para conferir.
