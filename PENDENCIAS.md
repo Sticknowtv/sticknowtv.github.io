@@ -3,7 +3,8 @@
 ## Bloco 1 da versão 2 (anotado em 04/12/2026; aplicar só quando pedir)
 1. **Bug: o botão Voltar do controle sai do app** (TV LG, aberto pelo MSX) em vez de voltar para a tela anterior. Causa provável: na LG, o Voltar faz o navegador "voltar uma página", o que sai do CatPlay direto para o MSX. Correção: o app passa a registrar cada tela no histórico do navegador (History API) e trata o "voltar" como volta de tela; só no Início o Voltar sai para o MSX. Vale também para fechar o PIN e sair da tela cheia.
 2. **Bug: as capas não descem.** Em Filmes/Séries, ao apertar ▼ o foco vai para capas fora da tela e a grade não rola. Reproduzido no teste do navegador (rolagem ficou em 0). Causa encontrada: a rotina que rola a tela procura a caixa com a classe "grade", mas acha antes a caixa interna "grade-in" (o nome parecido engana a busca), que não rola. Correção: buscar a classe exata.
-3. **Tela "Link Validation" do MSX** ao abrir o app: não há opção documentada no MSX para tirar. Conferir se a Union TV também mostra essa tela e se há opção nas configurações do MSX.
+3. **Episódios da série: lista curta e não desce até o fim** (foto da TV, série Reacher). A caixa dos episódios tem altura fixa (só cabem 3) e sobra metade da tela vazia embaixo. Correção: a lista ocupa todo o espaço até o rodapé (cabem uns 8 por vez) e rola até o último episódio; usar a mesma correção de rolagem do item 2.
+4. **Tela "Link Validation" do MSX** ao abrir o app: não há opção documentada no MSX para tirar. Conferir se a Union TV também mostra essa tela e se há opção nas configurações do MSX.
 
 ## Versão 2.0.0 – app próprio aberto pelo MSX (feito em 04/12/2026, falta testar na TV)
 Decisão do dono (04/12/2026): refazer no modelo da Union TV (o MSX só abre o app com `link:`), apagando as telas nativas do MSX, com o tema 18 "Ardósia" e os gatinhos.
