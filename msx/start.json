@@ -1,6 +1,6 @@
 {
     "name": "CatPlay Lite",
-    "version": "1.4.0",
-    "parameter": "menu:request:interaction:init@{PREFIX}{SERVER}/plugin.html?v=1.4.0",
+    "version": "1.5.0",
+    "parameter": "menu:request:interaction:init@{PREFIX}{SERVER}/plugin.html?v=1.5.0",
     "note": "Precisa do Media Station X 0.1.97 ou mais novo."
 }

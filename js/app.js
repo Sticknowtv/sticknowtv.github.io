@@ -7,13 +7,16 @@
 
     var C = global.CATPLAY_CONFIG || {};
     var DIA = 86400000;
-    var VERSAO = "1.4.0";
+    var VERSAO = "1.5.0";
 
+    // Tema 18 "Ardósia" (escolhido em 04/12/2026): fundo #0F1115, quadros #1E2229,
+    // destaque #475569, ícones #CBD5E1.
     var COR = {
-        destaque: "#6A3FD1",   // roxo
-        card: "#2A1B5C",       // roxo escuro
-        noite: "#122A4A",      // azul-noite
-        aviso: "#B7791F"
+        fundo: "#0F1115",
+        destaque: "#475569",
+        card: "#1E2229",
+        noite: "#1E2229",
+        aviso: "#8A6420"
     };
 
     var BASE = (function () {
@@ -509,7 +512,7 @@
         var itens = [{
             type: "default",
             layout: "0,0,12,4",
-            color: "msx-glass",
+            color: COR.card,
             icon: "info",
             headline: esc(titulo),
             text: esc(texto)
@@ -730,12 +733,12 @@
             });
         } else {
             itens.push({
-                type: "button", layout: "0,0,6,1", color: L.campo === "u" ? COR.destaque : "msx-glass",
+                type: "button", layout: "0,0,6,1", color: L.campo === "u" ? COR.destaque : COR.card,
                 label: "Usuário: " + campoVisivel(L.u, L.campo === "u", false),
                 action: "interaction:commit", data: { a: "campo", v: "u" }
             });
             itens.push({
-                type: "button", layout: "6,0,6,1", color: L.campo === "p" ? COR.destaque : "msx-glass",
+                type: "button", layout: "6,0,6,1", color: L.campo === "p" ? COR.destaque : COR.card,
                 label: "Senha: " + campoVisivel(L.p, L.campo === "p", !L.verSenha),
                 action: "interaction:commit", data: { a: "campo", v: "p" }
             });
@@ -765,8 +768,12 @@
     /* ------------------------------------------------------------------ */
     /* Menu                                                                */
     /* ------------------------------------------------------------------ */
+    var GATO = { inicio: 1, tv: 1, filmes: 1, series: 1, favoritos: 1, pesquisar: 1, conta: 1 };
+
     function itemMenu(icone, rotulo, id) {
-        return { icon: icone, label: rotulo, data: "request:interaction:" + id };
+        var it = { icon: icone, label: rotulo, data: "request:interaction:" + id };
+        if (GATO[id]) { it.image = BASE + "img/icones/" + id + "-menu.png"; }
+        return it;
     }
 
     function raizMenu() {
@@ -931,7 +938,7 @@
 
     function cartaoPoster(it, x, y, w, h) {
         it.type = "default";
-        it.color = "msx-glass";
+        it.color = COR.card;
         if (!it.imageFiller) { it.imageFiller = "cover"; }
         it.layout = x + "," + y + "," + w + "," + h;
         return it;
@@ -951,15 +958,15 @@
                 itens.push({ type: "space", layout: "0,0,12,1", headline: "Olá, " + esc(S.sess.u) });
             }
             var cards = [
-                { t: "TV ao vivo", ic: "live-tv", id: "tv", c: r && r.live },
-                { t: "Filmes", ic: "movie", id: "filmes", c: r && r.vod },
-                { t: "Séries", ic: "video-library", id: "series", c: r && r.series }
+                { t: "TV ao vivo", id: "tv", c: r && r.live },
+                { t: "Filmes", id: "filmes", c: r && r.vod },
+                { t: "Séries", id: "series", c: r && r.series }
             ];
             for (var i = 0; i < cards.length; i++) {
                 itens.push({
-                    type: "default", layout: (i * 4) + ",1,4,4", color: i === 0 ? COR.destaque : COR.card,
-                    icon: cards[i].ic, iconSize: "large", headline: cards[i].t,
-                    text: cards[i].c ? "{txt:msx-white:+" + cards[i].c.hoje + " hoje}" : "",
+                    type: "default", layout: (i * 4) + ",1,4,4", color: COR.card,
+                    image: BASE + "img/icones/" + cards[i].id + ".png", imageFiller: "fit",
+                    titleFooter: cards[i].t + (cards[i].c ? " {txt:msx-white-soft:· +" + cards[i].c.hoje + " hoje}" : ""),
                     action: "menu:request:interaction:menu_" + cards[i].id
                 });
             }
@@ -1141,7 +1148,7 @@
                     itens.push(tipo === "tv" ? tileCanal(lista[k]) : (tipo === "filmes" ? cartaoFilme(lista[k]) : cartaoSerie(lista[k])));
                 }
                 if (!lista || !lista.length) {
-                    itens.push({ type: "default", color: "msx-glass", icon: "info", headline: corta(cat.category_name, 40), text: lista ? "Nada nesta categoria." : "Não foi possível carregar." });
+                    itens.push({ type: "default", color: COR.card, icon: "info", headline: corta(cat.category_name, 40), text: lista ? "Nada nesta categoria." : "Não foi possível carregar." });
                 }
                 cb(grade(T.titulo + " · " + corta(cat.category_name, 30), itens, tipo === "tv" ? "tv" : "capa", lista ? lista.length : 0));
             });
@@ -1228,9 +1235,9 @@
             var fav = ehFavorito({ t: "f", id: r.id });
             var visto = acharRecente("f", r.id);
             var itens = [
-                { type: "default", layout: "0,0,3,6", color: "msx-glass", image: img(capa), imageFiller: "cover" },
+                { type: "default", layout: "0,0,3,6", color: COR.card, image: img(capa), imageFiller: "cover" },
                 {
-                    type: "default", layout: "3,0,9,5", color: "msx-glass",
+                    type: "default", layout: "3,0,9,5", color: COR.card,
                     headline: esc(nome),
                     text: "{txt:msx-white-soft:" + linhaInfo([ano, nota, inf.duration, inf.genre]) + "}{br}{br}" +
                         corta(inf.plot || inf.description || "Sem sinopse.", 700)
@@ -1273,9 +1280,9 @@
             var atual = S.temp[id];
             if (!atual || !j.episodes[atual]) { atual = ultimo && j.episodes[ultimo.temp] ? ultimo.temp : temps[0]; S.temp[id] = atual; }
             var itens = [
-                { type: "default", layout: "0,0,3,4", color: "msx-glass", image: img(capa), imageFiller: "cover" },
+                { type: "default", layout: "0,0,3,4", color: COR.card, image: img(capa), imageFiller: "cover" },
                 {
-                    type: "default", layout: "3,0,9,2", color: "msx-glass",
+                    type: "default", layout: "3,0,9,2", color: COR.card,
                     headline: esc(nome),
                     text: "{txt:msx-white-soft:" + linhaInfo([inf.releaseDate ? String(inf.releaseDate).substring(0, 4) : "", inf.rating ? "Nota " + inf.rating : "", temps.length + (temps.length === 1 ? " temporada" : " temporadas"), inf.genre]) + "}{br}" +
                         corta(inf.plot || "Sem sinopse.", 260)
@@ -1338,7 +1345,7 @@
         };
         return comVideo({
             type: "default",
-            color: "msx-glass",
+            color: COR.card,
             headline: "E" + pad(num(e.episode_num, i + 1)) + " · " + corta(e.title || "", 50),
             text: "{txt:msx-white-soft:" + esc(ei.duration || "") + "}"
         }, r);
@@ -1385,7 +1392,7 @@
                 type: "list",
                 headline: esc((inf.name || "") + " · Temporada " + temp),
                 background: BASE + "img/fundo.jpg",
-                template: { type: "default", layout: "0,0,6,1", color: "msx-glass", enumerate: false },
+                template: { type: "default", layout: "0,0,6,1", color: COR.card, enumerate: false },
                 items: itens
             });
         });
@@ -1502,7 +1509,7 @@
                 else if (x.k === "f") { it = cartaoFilme(x.v); it.tag = "Filme"; it.imageFiller = "cover"; }
                 else { it = cartaoSerie(x.v); it.tag = "Série"; it.imageFiller = "cover"; }
                 it.type = "default";
-                it.color = "msx-glass";
+                it.color = COR.card;
                 it.layout = (((i % 12) % 6) * 2) + "," + (Math.floor((i % 12) / 6) * 3) + ",2,3";
                 pag.items.push(it);
             }

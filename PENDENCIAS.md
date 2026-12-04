@@ -2,9 +2,14 @@
 
 Juntar pedidos em blocos e implementar só quando for pedido ("pode fazer o bloco").
 
-## Bloco 6 (anotado em 04/12/2026; aplicar só quando pedir)
+## Situação do Bloco 6 (implementado em 04/12/2026, versão 1.5.0, falta testar)
+- Tema 18 "Ardósia": fundo liso #0F1115, quadros sólidos #1E2229 (saiu o vidro translúcido do MSX), destaque #475569, gatinho #CBD5E1. Logo, fundo e capa padrão refeitos nessas cores.
+- Gatinhos em `img/icones/` (192 px para o Início, 64 px para o menu): inicio, tv, filmes, series, favoritos, pesquisar, conta. Usados nos 3 botões do Início e no menu principal. Os menus de categorias continuam com os ícones do MSX.
+- **Conferir na TV:** se o gatinho aparece no menu (se não aparecer, o MSX dessa TV pode ser antigo e mostra o ícone padrão) e se o nome + "+N hoje" aparecem embaixo do gatinho nos botões do Início.
+
+## Bloco 6 (anotado em 04/12/2026)
 1. **Ícones de gatinho (desenho próprio, escolhido em 04/12/2026).** Seis ícones: TV ao vivo (gatinho com TV), Filmes (claquete), Séries (pipoca), Favoritos (estrela), Pesquisar (lupa), Minha conta (engrenagem). Usar nos 3 botões grandes do Início e no menu lateral (o MSX aceita imagem no item do menu, 32×48 px). Caprichar no desenho final e salvar como imagem em `img/icones/`.
-2. **Cores:** a escolher (opções 1 a 12 mostradas na conversa). O gatinho acompanha a cor de destaque escolhida.
+2. **Cores:** tema 18 "Ardósia" (cinza azulado bem escuro), escolhido em 04/12/2026 entre 18 opções. O gatinho acompanha o tema.
 
 ## Situação do Bloco 5 (implementado em 04/12/2026, versão 1.4.0, falta testar)
 - TV ao vivo, Filmes e Séries usam o **menu lateral do MSX** para as categorias (todas, descendo com o controle). Abre pelos 3 botões do Início ou pelo botão "Categorias" no conteúdo. "Voltar ao menu" no topo traz o menu principal. Filmes entrou junto (o dono perguntou se dava para fazer igual em Filmes e Séries).

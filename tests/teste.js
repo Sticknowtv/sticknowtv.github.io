@@ -134,11 +134,13 @@ function validar(nome, r) {
     assert.deepStrictEqual(r.menu.filter(function (m) { return m.label; }).map(function (m) { return m.label; }),
         ["Início", "TV ao vivo", "Filmes", "Séries", "Favoritos", "Pesquisar", "Minha conta"]);
     assert(/vence em 3 dias/.test(r.extension), "aviso de vencimento: " + r.extension);
+    var r0menu = r;
 
     var ini = validar("inicio", await pede("inicio"));
     var txt = JSON.stringify(ini);
     assert(txt.indexOf("+1 hoje") >= 0, "contador +N hoje");
-    assert.strictEqual(ini.pages[0].items.filter(function (i) { return /^(TV ao vivo|Filmes|Séries)$/.test(i.headline || ""); }).length, 3, "3 botões grandes");
+    assert.strictEqual(ini.pages[0].items.filter(function (i) { return /^(TV ao vivo|Filmes|Séries)/.test(i.titleFooter || "") && /img\/icones\//.test(i.image || ""); }).length, 3, "3 botões grandes com gatinho");
+    assert(/img\/icones\/inicio-menu\.png$/.test(r0menu.menu[0].image), "gatinho no menu");
 
     // Início abre o menu de categorias
     assert(/menu:request:interaction:menu_tv/.test(JSON.stringify(ini)), "Início abre categorias no menu");
