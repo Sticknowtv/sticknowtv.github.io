@@ -1,7 +1,7 @@
-# CatPlay Lite (aberto pelo Media Station X)
+# CatPlay (aberto pelo Media Station X)
 
 Desde a versão 2.0.0 o CatPlay é um **app próprio em HTML** (pasta `tv/`). O MSX só serve de porta de entrada:
-mostra um botão "Abrir CatPlay Lite" que abre o app (ação `link:` do MSX), do mesmo jeito que outros apps fazem.
+mostra um botão "Abrir CatPlay" que abre o app (ação `link:` do MSX), do mesmo jeito que outros apps fazem.
 
 ## Como o cliente configura
 MSX › Configurações › Start Parameter › Setup, com o cadeado ligado: `sticknowtv.github.io`

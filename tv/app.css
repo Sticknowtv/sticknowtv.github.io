@@ -19,7 +19,7 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
 /* Focáveis */
 .f { outline: none; transition: transform .12s, background-color .12s, border-color .12s; border: .15rem solid transparent; }
 .f.foco { border-color: #E2E8F0 !important; background-color: #334155 !important; transform: scale(1.04); }
-.item.f.foco, .campo.f.foco { transform: none; }
+.item.f.foco, .campo.f.foco, .botao.f.foco, .voltar.f.foco, .recarregar.f.foco { transform: none; }
 
 /* Início */
 .cards { position: absolute; left: 6rem; right: 6rem; top: 11rem; height: 22rem; display: flex; justify-content: space-between; }
@@ -46,7 +46,7 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
 .item.ativo { background: #475569; }
 .item .ico { width: 1.6rem; text-align: center; margin-right: .6rem; color: #CBD5E1; }
 .canal .n { width: 2.4rem; color: #94A3B8; font-size: 1rem; }
-.canal .logo { width: 3.6rem; height: 2.4rem; margin-right: .8rem; background: #fff; border-radius: .3rem; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.canal .logo { width: 3.6rem; height: 2.4rem; margin-right: .8rem; background: #2B313B; border-radius: .3rem; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .canal .logo img { max-width: 100%; max-height: 100%; }
 .canal .estrela { color: #94A3B8; margin-left: .5rem; }
 .canal .estrela.on { color: #F5D27A; }
@@ -84,7 +84,7 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
 /* Detalhe */
 .detalhe { position: absolute; left: 4rem; right: 4rem; top: 6.4rem; bottom: 2rem; display: flex; }
 .detalhe .poster { width: 18rem; height: 26rem; border-radius: 1rem; background-size: cover; background-position: center; background-color: #1E2229; margin-right: 2.4rem; flex-shrink: 0; }
-.detalhe .info { flex: 1; overflow: hidden; height: 100%; display: flex; flex-direction: column; }
+.detalhe .info { flex: 1; overflow: hidden; height: 100%; display: flex; flex-direction: column; padding: .3rem .4rem; }
 .detalhe h1 { margin: 0 0 .6rem; font-size: 2.4rem; }
 .detalhe .meta { color: #94A3B8; font-size: 1.1rem; }
 .detalhe .sinopse { color: #CBD5E1; font-size: 1.15rem; line-height: 1.6rem; margin-top: 1rem; max-height: 8rem; overflow: hidden; }
@@ -122,3 +122,5 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
 .estrela.on { color: #F5D27A; }
 .detalhe .info > * { flex-shrink: 0; }
 .detalhe .info > .eps { flex-shrink: 1; }
+
+.voltar.f.foco { border-color: #E2E8F0 !important; }

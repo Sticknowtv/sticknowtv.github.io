@@ -1,6 +1,6 @@
 {
     "type": "pages",
-    "headline": "CatPlay Lite",
+    "headline": "CatPlay",
     "background": "https://sticknowtv.github.io/img/fundo.jpg",
     "pages": [{
         "items": [
@@ -10,7 +10,7 @@
                 "color": "#1E2229",
                 "image": "https://sticknowtv.github.io/img/icones/tv.png",
                 "imageFiller": "fit",
-                "titleFooter": "Abrir CatPlay Lite",
+                "titleFooter": "Abrir CatPlay",
                 "focus": true,
                 "action": "link:http://catplay-proxy.sticknowtv.workers.dev/tv/"
             },

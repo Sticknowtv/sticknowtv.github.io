@@ -1,12 +1,12 @@
 /******************************************************************************
- * CatPlay Lite – app próprio (HTML), aberto pelo Media Station X.
+ * CatPlay – app próprio (HTML), aberto pelo Media Station X.
  * ES5 puro (TVs antigas). Tema 18 "Ardósia" + ícones de gatinho.
  ******************************************************************************/
 (function (global) {
     "use strict";
 
     var C = global.CATPLAY_CONFIG || {};
-    var VERSAO = "2.1.0";
+    var VERSAO = "2.2.0";
     var DIA = 86400000;
     var doc = global.document;
 
@@ -412,10 +412,18 @@
         S.tela = nome; S.args = args || {};
         S.acoes = {}; S.zonas = {}; S.focado = null;
         S.idx = restaurar ? restaurar.idx : {};
+        S.zonaTopo = null;
         TELAS[nome](S.args, function (zonaInicial) {
+            ligarTopo(S.zonaTopo || zonaInicial);
             var z = restaurar && restaurar.zona && S.zonas[restaurar.zona] ? restaurar.zona : zonaInicial;
             if (z) { entrarZona(z); }
         });
+    }
+    // "Voltar" do topo: ▲ a partir da primeira zona leva até ele
+    function ligarTopo(z) {
+        if (!elementos("topo").length || !z || !S.zonas[z]) { return; }
+        S.zonas.topo = { tipo: "h", baixo: z };
+        if (!S.zonas[z].cima) { S.zonas[z].cima = "topo"; }
     }
     function voltar() {
         if (S.modal) { fecharModal(); return; }
@@ -445,8 +453,8 @@
 
     function topo(titulo, comVoltar) {
         return '<div class="topo"><div style="display:flex;align-items:center">' +
-            (comVoltar ? '<span class="voltar" data-clique="voltar">' + IC.voltar + ' Voltar</span>' : "") +
-            '<span class="marca"><img src="img/logo.png" alt="">' + (titulo ? h(titulo) : "CatPlay Lite") + "</span></div>" +
+            (comVoltar ? '<span class="voltar f" data-z="topo" data-clique="voltar" data-a="' + acao(pedirVoltar) + '">' + IC.voltar + ' Voltar</span>' : "") +
+            '<span class="marca"><img src="img/logo.png" alt="">' + (titulo ? h(titulo) : "CatPlay") + "</span></div>" +
             '<div class="relogio" id="relogio"></div></div>';
     }
     function atualizarRelogio() {
@@ -635,6 +643,7 @@
                 pronto("bt"); return;
             }
             desenharTv(d);
+            S.zonaTopo = "cat";
             pronto(S.tv.canais && S.tv.canais.length ? "lista" : "cat");
         });
     };
@@ -680,7 +689,7 @@
         if (!manterCab) { el("cabLista").innerHTML = h(nomeCatTv(d)) + '<span class="qtd">' + l.length + "</span>"; }
         for (var i = 0; i < l.length; i++) {
             (function (c) {
-                html += "<div" + f("lista", function () { tocarCanal(c, true); }, "item canal") + '><span class="n">' + h(c.num || "") +
+                html += "<div" + f("lista", function () { okCanal(c); }, "item canal") + '><span class="n">' + h(c.num || "") +
                     '</span><span class="logo">' + (c.stream_icon ? '<img src="' + h(c.stream_icon) + '" alt="">' : "") + '</span><span class="txt">' + h(c.name) +
                     '</span><span class="estrela' + (ehFav("c", c.stream_id) ? " on" : "") + '">' + (ehFav("c", c.stream_id) ? IC.estrela : IC.estrelaVazia) + "</span></div>";
             })(l[i]);
@@ -724,8 +733,14 @@
     function focarCanal(i) {
         var c = S.tv.canais[i];
         if (!c) { return; }
-        clearTimeout(S.tPrevia);
-        S.tPrevia = setTimeout(function () { if (S.tela === "tv" && !S.cheio) { tocarCanal(c, false); } }, 700);
+        clearTimeout(S.tEpg);
+        S.tEpg = setTimeout(function () { if (S.tela === "tv") { mostrarEpg(c); } }, 300);
+    }
+    // 1º OK: toca na prévia. OK de novo no mesmo canal: tela cheia.
+    function okCanal(c) {
+        var tocando = S.player && S.player.r.t === "c" && String(S.player.r.id) === String(c.stream_id);
+        if (tocando) { tocarCanal(c, true); return; }
+        tocarCanal(c, false);
         mostrarEpg(c);
     }
     function mostrarEpg(c) {
@@ -975,6 +990,7 @@
             desenhar(topo(T.titulo, true) + '<div class="colunas"><div class="col col-cat"><div class="rolagem">' + html + "</div></div>" +
                 '<div class="col" style="flex:1"><div class="cab" id="cabGrade"></div><div class="grade" id="grade"><div class="grade-in" id="gradeIn"></div></div></div></div>');
             atualizarRelogio();
+            S.zonaTopo = "cat";
             carregarGrade(tipo, cats, function () { pronto(S.vod.lista.length ? "grade" : "cat"); });
         });
     };
@@ -1245,7 +1261,7 @@
         global.addEventListener("popstate", aoVoltarHistorico, false);
         armarHistorico();
         setInterval(atualizarRelogio, 20000);
-        desenhar(topo() + '<div class="caixa" style="text-align:center"><h2>CatPlay Lite</h2><p>Carregando...</p></div>');
+        desenhar(topo() + '<div class="caixa" style="text-align:center"><h2>CatPlay</h2><p>Carregando...</p></div>');
         carregarConfig(function () {
             S.sess = store.get("sess", null);
             if (!S.sess) { abrir("login"); return; }

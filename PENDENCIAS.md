@@ -1,6 +1,10 @@
 # Pendências – CatPlay Lite
 
-## Bloco 2 da versão 2 (anotado em 04/12/2026; aplicar só quando pedir)
+## Situação do Bloco 2 da versão 2 (aplicado em 04/12/2026, versão 2.2.0, falta testar na TV)
+- Itens 1 a 4 feitos e conferidos no navegador: botões sem zoom (sem corte); "Voltar" do topo selecionável com ▲ (TV, Filmes, Séries, detalhe, Ajustes); nome só "CatPlay"; na TV ao vivo passar pelos canais só mostra o guia, OK toca na prévia e OK de novo abre a tela cheia.
+- Extra (oferecido e aceito com "aplicar tudo"): fundo dos logos dos canais em cinza escuro, para logos claros não sumirem.
+
+## Bloco 2 da versão 2 (anotado em 04/12/2026)
 1. **Botão selecionado ainda cortado na página da série/filme** (foto: "Continuar T1 E1" com a borda esquerda cortada). Causa: os botões (Continuar, Favoritar, T1, T2...) ainda crescem ao serem selecionados e passam da borda da área de informações, que esconde o que sai fora. Correção: tirar o zoom também dos botões (só borda e cor) e dar folga na área de informações.
 
 2. **Botão "Voltar" selecionável no topo.** Hoje o "‹ Voltar" de cima só funciona com toque/ponteiro; pelo controle não dá para chegar nele. Fazer ele selecionável: na página do filme/série, ao apertar ▲ a partir dos botões de cima, a seleção vai para o "Voltar" do topo; OK volta para a tela anterior. Aplicar o mesmo em TV ao vivo, Filmes, Séries e Ajustes (▲ a partir do primeiro item da coluna da esquerda).

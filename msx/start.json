@@ -1,5 +1,5 @@
 {
-    "name": "CatPlay Lite",
-    "version": "2.0.0",
+    "name": "CatPlay",
+    "version": "2.2.0",
     "parameter": "content:{PREFIX}{SERVER}/msx/abrir.json"
 }
