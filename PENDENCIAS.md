@@ -10,6 +10,12 @@ Juntar pedidos em blocos e implementar só quando for pedido ("pode fazer o bloc
    - Os canais ocupam a tela inteira em **grade de logos**: 12 por página (4 × 3), logo inteiro (sem cortar) com o nome embaixo; o canal escolhido destacado. O "Agora:" sai da grade (pode aparecer no player).
    - Sai a coluna de categorias de dentro da tela.
 
+3. **Minha conta mais limpa (pedido em 04/12/2026, foto da TV LG).** Hoje o quadro mostra tudo grudado numa linha só ("Usuário: 814115Servidor: UNIONSituação...") e um ícone enorme no meio. Mudar para:
+   - Mostrar só: **Situação** (ex.: "Ativo até 20/12/2026") e **Código da TV** (o cliente precisa dele para pedir ajuda/ativação).
+   - Ocultar usuário, servidor, telas simultâneas, aparelho e versão atrás de um botão **"Informações técnicas"** (para suporte). A versão fica pequena no rodapé.
+   - Quadro menor, sem o ícone gigante.
+4. **Bug: textos de várias linhas aparecem grudados.** Na TV, as linhas do quadro de Minha conta saíram coladas umas nas outras. O mesmo pode acontecer na página do filme e da série (ano/nota/sinopse). Correção: separar as linhas com a quebra de linha do MSX (`{br}`).
+
 ## Situação do Bloco 4 (implementado em 02/12/2026, versão 1.3.0, falta testar)
 - Itens 1 a 4 feitos e aprovados no teste automático.
 - Item 1: o `plugin.html` agora busca o `app.js` e o `config.js` sempre novos (com a hora no endereço). Esta primeira vez ainda pode precisar de "Limpar cache"; das próximas, basta fechar e abrir o MSX.
