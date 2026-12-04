@@ -1,0 +1,26 @@
+{
+    "type": "pages",
+    "headline": "CatPlay Lite",
+    "background": "https://sticknowtv.github.io/img/fundo.jpg",
+    "pages": [{
+        "items": [
+            {
+                "type": "default",
+                "layout": "3,1,6,3",
+                "color": "#1E2229",
+                "image": "https://sticknowtv.github.io/img/icones/tv.png",
+                "imageFiller": "fit",
+                "titleFooter": "Abrir CatPlay Lite",
+                "focus": true,
+                "action": "link:http://catplay-proxy.sticknowtv.workers.dev/tv/"
+            },
+            {
+                "type": "button",
+                "layout": "3,5,6,1",
+                "color": "#1E2229",
+                "label": "Abrir pelo endereço seguro (se o primeiro não abrir)",
+                "action": "link:https://sticknowtv.github.io/tv/"
+            }
+        ]
+    }]
+}

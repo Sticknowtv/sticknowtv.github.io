@@ -1,0 +1,116 @@
+/* CatPlay Lite – tema 18 "Ardósia". Sem grid/gap (TVs antigas). */
+html { font-size: 1.0417vw; } /* 20px em 1920, ~13px em 1280 */
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0F1115; color: #fff;
+  font-family: "LG Smart UI", "SamsungOne", Roboto, "Segoe UI", Arial, sans-serif; }
+* { box-sizing: border-box; }
+#app { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.oculto { display: none !important; }
+
+/* Topo */
+.topo { position: absolute; left: 2.4rem; right: 2.4rem; top: 1.6rem; height: 3.2rem; display: flex; align-items: center; justify-content: space-between; }
+.marca { display: flex; align-items: center; font-size: 1.5rem; font-weight: bold; color: #CBD5E1; }
+.marca img { width: 2.8rem; height: 2.8rem; margin-right: .7rem; }
+.voltar { display: inline-flex; align-items: center; padding: .5rem 1.3rem; border-radius: 2rem; border: .15rem solid #475569; color: #E2E8F0; font-size: 1.1rem; margin-right: 1.2rem; }
+.relogio { text-align: right; color: #CBD5E1; }
+.relogio b { display: block; font-size: 2.2rem; color: #fff; }
+.relogio span { font-size: .95rem; }
+.titulo-tela { font-size: 1.6rem; font-weight: bold; margin-left: .4rem; }
+
+/* Focáveis */
+.f { outline: none; transition: transform .12s, background-color .12s, border-color .12s; border: .15rem solid transparent; }
+.f.foco { border-color: #E2E8F0 !important; background-color: #334155 !important; transform: scale(1.04); }
+
+/* Início */
+.cards { position: absolute; left: 6rem; right: 6rem; top: 11rem; height: 22rem; display: flex; justify-content: space-between; }
+.card { width: 23.5%; height: 100%; border-radius: 1.4rem; background: #1E2229; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.card img { width: 10rem; height: 10rem; }
+.card .nome { font-size: 1.7rem; font-weight: bold; margin-top: .8rem; }
+.card .info { font-size: 1rem; color: #94A3B8; margin-top: .4rem; }
+.recarregar { position: absolute; left: 50%; margin-left: -8rem; width: 16rem; top: 37rem; padding: 1rem; border-radius: 1rem; background: #1E2229; text-align: center; font-size: 1.2rem; }
+.rodape { position: absolute; left: 2.4rem; right: 2.4rem; bottom: 1.4rem; display: flex; justify-content: space-between; font-size: .95rem; color: #94A3B8; }
+.aviso-topo { position: absolute; left: 6rem; right: 6rem; top: 6.4rem; padding: .7rem 1.2rem; border-radius: .8rem; background: #3B2F14; color: #F5D27A; font-size: 1.05rem; text-align: center; }
+
+/* Colunas (TV, Filmes, Séries, Ajustes) */
+.colunas { position: absolute; left: 2.4rem; right: 2.4rem; top: 5.6rem; bottom: 1.6rem; display: flex; }
+.col { height: 100%; overflow: hidden; position: relative; }
+.col-cat { width: 19rem; margin-right: 1.2rem; }
+.col-lista { width: 31rem; margin-right: 1.2rem; }
+.col-prev { flex: 1; display: flex; flex-direction: column; }
+.rolagem { position: absolute; left: 0; right: 0; top: 0; bottom: 0; overflow: hidden; }
+.cab { height: 2.6rem; display: flex; align-items: center; font-size: 1.15rem; color: #CBD5E1; }
+.cab .qtd { margin-left: .6rem; background: #1E2229; border-radius: 1rem; padding: .1rem .7rem; font-size: .9rem; }
+.item { display: flex; align-items: center; height: 3.4rem; margin-bottom: .5rem; padding: 0 1rem; border-radius: .8rem; background: #1E2229; font-size: 1.15rem; white-space: nowrap; overflow: hidden; }
+.item .txt { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.item .num { color: #94A3B8; font-size: .95rem; margin-left: .6rem; }
+.item.ativo { background: #475569; }
+.item .ico { width: 1.6rem; text-align: center; margin-right: .6rem; color: #CBD5E1; }
+.canal .n { width: 2.4rem; color: #94A3B8; font-size: 1rem; }
+.canal .logo { width: 3.6rem; height: 2.4rem; margin-right: .8rem; background: #fff; border-radius: .3rem; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.canal .logo img { max-width: 100%; max-height: 100%; }
+.canal .estrela { color: #94A3B8; margin-left: .5rem; }
+.canal .estrela.on { color: #F5D27A; }
+
+/* Prévia */
+.previa { position: relative; width: 100%; padding-top: 56.25%; background: #000; border-radius: 1rem; overflow: hidden; }
+.previa-txt { position: absolute; left: 0; right: 0; top: 50%; margin-top: -1rem; text-align: center; color: #64748B; font-size: 1.1rem; }
+.epg { flex: 1; margin-top: 1rem; border-radius: 1rem; background: #1E2229; padding: 1.2rem 1.4rem; overflow: hidden; }
+.epg h3 { margin: 0 0 .3rem; font-size: 1.35rem; }
+.epg .hora { color: #94A3B8; font-size: .95rem; }
+.epg .desc { color: #CBD5E1; font-size: 1rem; margin-top: .5rem; line-height: 1.4; max-height: 4.2rem; overflow: hidden; }
+.epg .prox { margin-top: 1rem; color: #CBD5E1; font-size: 1rem; }
+.barra { height: .35rem; background: #334155; border-radius: .3rem; margin-top: .6rem; }
+.barra i { display: block; height: 100%; background: #CBD5E1; border-radius: .3rem; }
+
+/* Vídeo (prévia e tela cheia usam o mesmo elemento) */
+#video { position: absolute; background: #000; z-index: 5; }
+#video.cheio { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; border-radius: 0 !important; z-index: 50; }
+.osd { position: absolute; left: 0; right: 0; bottom: 0; padding: 2rem 3rem; background: linear-gradient(transparent, rgba(0,0,0,.85)); z-index: 60; }
+.osd h2 { margin: 0; font-size: 2rem; }
+.osd .sub { color: #CBD5E1; font-size: 1.15rem; margin-top: .3rem; }
+.osd .tempo { display: flex; align-items: center; margin-top: 1rem; font-size: 1rem; color: #CBD5E1; }
+.osd .tempo .barra { flex: 1; margin: 0 1rem; }
+.carregando { position: absolute; left: 50%; top: 50%; width: 4rem; height: 4rem; margin: -2rem 0 0 -2rem; border: .4rem solid #334155; border-top-color: #CBD5E1; border-radius: 50%; animation: gira 1s linear infinite; z-index: 70; }
+@keyframes gira { to { transform: rotate(360deg); } }
+@-webkit-keyframes gira { to { -webkit-transform: rotate(360deg); } }
+
+/* Capas */
+.grade { position: absolute; left: 0; right: 0; top: 2.6rem; bottom: 0; overflow: hidden; }
+.grade-in { display: flex; flex-wrap: wrap; }
+.capa { width: 15%; margin: 0 1.6% 1.4rem 0; border-radius: .8rem; background: #1E2229; overflow: hidden; }
+.capa .img { width: 100%; padding-top: 140%; background-size: cover; background-position: center; background-color: #262B33; }
+.capa .t { padding: .5rem .6rem; height: 3.2rem; font-size: .95rem; line-height: 1.1rem; overflow: hidden; color: #E2E8F0; }
+
+/* Detalhe */
+.detalhe { position: absolute; left: 4rem; right: 4rem; top: 6.4rem; bottom: 2rem; display: flex; }
+.detalhe .poster { width: 18rem; height: 26rem; border-radius: 1rem; background-size: cover; background-position: center; background-color: #1E2229; margin-right: 2.4rem; flex-shrink: 0; }
+.detalhe .info { flex: 1; overflow: hidden; }
+.detalhe h1 { margin: 0 0 .6rem; font-size: 2.4rem; }
+.detalhe .meta { color: #94A3B8; font-size: 1.1rem; }
+.detalhe .sinopse { color: #CBD5E1; font-size: 1.15rem; line-height: 1.6rem; margin-top: 1rem; max-height: 8rem; overflow: hidden; }
+.botoes { margin-top: 1.4rem; display: flex; flex-wrap: wrap; }
+.botao { padding: .8rem 1.6rem; margin: 0 1rem 1rem 0; border-radius: .9rem; background: #1E2229; font-size: 1.15rem; }
+.botao.prim { background: #475569; }
+.temporadas { display: flex; flex-wrap: wrap; margin-top: .4rem; }
+.temporadas .botao { padding: .5rem 1.1rem; font-size: 1rem; }
+.eps { position: relative; height: 13rem; overflow: hidden; margin-top: .4rem; }
+
+/* Ajustes */
+.col-opc { width: 26rem; margin-right: 2rem; }
+.tabela h3 { font-size: 1.3rem; margin: .6rem 0 .6rem; }
+.linha { display: flex; justify-content: space-between; padding: .7rem 0; border-bottom: .1rem solid #262B33; font-size: 1.1rem; color: #CBD5E1; }
+.linha b { color: #fff; font-weight: normal; }
+.verde { color: #6EE7B7 !important; }
+
+/* Formulários (login, DNS, PIN) */
+.caixa { position: absolute; left: 50%; top: 50%; width: 44rem; margin-left: -22rem; transform: translateY(-50%); background: #1E2229; border-radius: 1.4rem; padding: 2.4rem 2.8rem; }
+.caixa h2 { margin: 0 0 .4rem; font-size: 1.8rem; }
+.caixa p { color: #94A3B8; font-size: 1.05rem; margin: 0 0 1.4rem; }
+.campo { display: block; width: 100%; height: 3.6rem; margin-bottom: 1rem; padding: 0 1.2rem; border-radius: .8rem; border: .15rem solid #334155; background: #0F1115; color: #fff; font-size: 1.3rem; }
+.campo.foco { border-color: #E2E8F0; }
+.msg { min-height: 1.6rem; color: #F5D27A; font-size: 1.05rem; margin-bottom: .6rem; }
+.codigo { font-size: 3.4rem; letter-spacing: .4rem; text-align: center; margin: 1rem 0; color: #fff; }
+.pin { font-size: 2.6rem; letter-spacing: 1.2rem; text-align: center; margin: .6rem 0 1rem; }
+.teclas { display: flex; flex-wrap: wrap; justify-content: center; }
+.tecla { width: 30%; margin: 0 1.5% .8rem; padding: .8rem 0; text-align: center; border-radius: .8rem; background: #0F1115; font-size: 1.5rem; }
+.toast { position: absolute; left: 50%; bottom: 3rem; transform: translateX(-50%); background: #334155; color: #fff; padding: .9rem 1.8rem; border-radius: 1rem; font-size: 1.1rem; z-index: 90; }
+.vazio { color: #64748B; font-size: 1.1rem; padding: 1rem; }

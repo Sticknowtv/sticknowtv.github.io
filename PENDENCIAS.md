@@ -1,11 +1,14 @@
-# Pendências do CatPlay no MSX
+# Pendências – CatPlay Lite
 
-Juntar pedidos em blocos e implementar só quando for pedido ("pode fazer o bloco").
+## Versão 2.0.0 – app próprio aberto pelo MSX (feito em 04/12/2026, falta testar na TV)
+Decisão do dono (04/12/2026): refazer no modelo da Union TV (o MSX só abre o app com `link:`), apagando as telas nativas do MSX, com o tema 18 "Ardósia" e os gatinhos.
+- Feito e conferido em navegador com servidores simulados (capturas na conversa): login com servidor automático, login de outro servidor (DNS + teste de 3 dias + código da TV), Início (TV ao vivo, Filmes, Séries, Ajustes, Recarregar, relógio, versão e código), TV ao vivo em 3 colunas (categorias com quantidade, canais com número/logo/estrela, prévia tocando + guia AGORA/A SEGUIR), tela cheia com troca de canal, Filmes e Séries (categorias + capas 6 por linha, Pesquisar, Continuar assistindo, Favoritos), detalhe do filme (Assistir/Continuar/Favoritar), série (temporadas e episódios na mesma tela), Ajustes (informações da conta e do aparelho, formato dos canais, trocar PIN, sair), PIN 0000 nas categorias adultas, aviso de vencimento.
+- **Passo do dono:** atualizar o Worker `catplay-proxy` com o novo `cloudflare/worker.js` (ele passa a entregar o app em HTTP).
+- **Conferir na TV LG:** (1) o botão "Abrir CatPlay Lite" abre o app; (2) setas, OK e Voltar funcionam; (3) a prévia e a tela cheia tocam os canais; (4) filme e episódio tocam; (5) o campo de usuário/senha/pesquisa abre o teclado da TV; (6) Voltar no Início volta para o MSX. Se o primeiro botão não abrir, testar o segundo ("endereço seguro").
+- Continua de fora: painel de ativação (repositório do WM Player + servidor de ativação a construir).
 
-## Situação do Bloco 6 (implementado em 04/12/2026, versão 1.5.0, falta testar)
-- Tema 18 "Ardósia": fundo liso #0F1115, quadros sólidos #1E2229 (saiu o vidro translúcido do MSX), destaque #475569, gatinho #CBD5E1. Logo, fundo e capa padrão refeitos nessas cores.
-- Gatinhos em `img/icones/` (192 px para o Início, 64 px para o menu): inicio, tv, filmes, series, favoritos, pesquisar, conta. Usados nos 3 botões do Início e no menu principal. Os menus de categorias continuam com os ícones do MSX.
-- **Conferir na TV:** se o gatinho aparece no menu (se não aparecer, o MSX dessa TV pode ser antigo e mostra o ícone padrão) e se o nome + "+N hoje" aparecem embaixo do gatinho nos botões do Início.
+---
+# Histórico (versão 1, telas nativas do MSX – substituída pela 2.0.0)
 
 ## Bloco 6 (anotado em 04/12/2026)
 1. **Ícones de gatinho (desenho próprio, escolhido em 04/12/2026).** Seis ícones: TV ao vivo (gatinho com TV), Filmes (claquete), Séries (pipoca), Favoritos (estrela), Pesquisar (lupa), Minha conta (engrenagem). Usar nos 3 botões grandes do Início e no menu lateral (o MSX aceita imagem no item do menu, 32×48 px). Caprichar no desenho final e salvar como imagem em `img/icones/`.
