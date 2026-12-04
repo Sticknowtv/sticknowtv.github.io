@@ -2,7 +2,15 @@
 
 Juntar pedidos em blocos e implementar só quando for pedido ("pode fazer o bloco").
 
-## Bloco 5 (anotado em 02/12/2026; aplicar só quando pedir)
+## Situação do Bloco 5 (implementado em 04/12/2026, versão 1.4.0, falta testar)
+- TV ao vivo, Filmes e Séries usam o **menu lateral do MSX** para as categorias (todas, descendo com o controle). Abre pelos 3 botões do Início ou pelo botão "Categorias" no conteúdo. "Voltar ao menu" no topo traz o menu principal. Filmes entrou junto (o dono perguntou se dava para fazer igual em Filmes e Séries).
+- Canais em grade de logos (4 por linha, logo inteiro, nome embaixo). Filmes e séries em capas com o nome embaixo (tipo `separate` do MSX).
+- Minha conta: só Situação e Código da TV; o resto em "Informações técnicas". Textos de várias linhas separados com `{br}`.
+- **Conferir na TV:** (1) se o menu troca para as categorias ao tocar nos botões do Início; (2) se "Voltar ao menu" volta (o MSX pode carregar o conteúdo só de passar o cursor por cima); (3) se o nome aparece embaixo da capa (e não duas vezes); (4) a categoria adulta pelo menu: PIN e depois os canais.
+- Descoberta: o menu lateral do MSX aceita **imagem própria** no lugar do ícone (32×48 px). Os ícones de gatinho podem ir para o menu também.
+- Ainda não escolhidos (não aplicados): estilo de cores (1, 2 ou 3), conjunto de ícones e os gatinhos.
+
+## Bloco 5 (anotado em 02/12/2026)
 1. **Séries em 1 tela com as categorias na lateral.** Hoje a lista de séries abre primeiro as categorias e depois as capas. Mudar para: categorias numa coluna à esquerda (como a TV ao vivo: a atual destacada, até 5 + "Todas"), capas das séries à direita com o nome embaixo. Trocar de categoria muda as capas na mesma tela. Categoria adulta pede PIN. A página de cada série continua como no Bloco 4.
 
 2. **TV ao vivo com as categorias no menu lateral do MSX + grade de logos (opção B, escolhida em 04/12/2026; desenho mostrado na conversa).** Teste na TV: a tela atual mostra só 3 canais por página, logo grande e cortado, e espaço vazio quando não há guia. Mudar para:

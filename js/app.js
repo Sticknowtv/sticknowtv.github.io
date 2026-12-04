@@ -7,7 +7,7 @@
 
     var C = global.CATPLAY_CONFIG || {};
     var DIA = 86400000;
-    var VERSAO = "1.3.0";
+    var VERSAO = "1.4.0";
 
     var COR = {
         destaque: "#6A3FD1",   // roxo
@@ -43,6 +43,7 @@
         pin: null,
         tvCat: null,
         fCat: null,
+        sCat: null,
         temp: {},
         recarregar: false
     };
@@ -522,25 +523,24 @@
         return { cache: false, type: "pages", headline: "CatPlay Lite", background: BASE + "img/fundo.jpg", pages: [{ items: itens }] };
     }
 
-    function grade(titulo, itens, vazio) {
+    function grade(titulo, itens, modo, total, vazio) {
         if (!itens.length) {
             return paginaMensagem(titulo, vazio || "Nada por aqui ainda.");
         }
-        return {
+        var tpl = modo === "tv" ?
+            { type: "default", layout: "0,0,3,2", color: COR.card, imageFiller: "fit", enumerate: false } :
+            { type: "separate", layout: "0,0,2,3", color: COR.card, imageFiller: "cover", enumerate: false };
+        var raiz = {
             cache: false,
             type: "list",
             headline: esc(titulo),
-            extension: itens.length + (itens.length === 1 ? " item" : " itens"),
             background: BASE + "img/fundo.jpg",
-            template: {
-                type: "default",
-                layout: "0,0,2,3",
-                color: "msx-glass",
-                imageFiller: "cover",
-                enumerate: false
-            },
+            template: tpl,
             items: itens
         };
+        var n = total !== undefined ? total : itens.length;
+        if (n) { raiz.extension = n + (modo === "tv" ? (n === 1 ? " canal" : " canais") : (n === 1 ? " título" : " títulos")); }
+        return raiz;
     }
 
     function listaBotoes(titulo, itens, vazio) {
@@ -634,6 +634,7 @@
         return {
             image: img(v.stream_icon),
             titleFooter: corta(v.name, 40),
+            label: corta(v.name, 40),
             action: "content:request:interaction:f_" + v.stream_id
         };
     }
@@ -642,6 +643,7 @@
         return {
             image: img(s.cover),
             titleFooter: corta(s.name, 40),
+            label: corta(s.name, 40),
             action: "content:request:interaction:s_" + s.series_id
         };
     }
@@ -958,7 +960,7 @@
                     type: "default", layout: (i * 4) + ",1,4,4", color: i === 0 ? COR.destaque : COR.card,
                     icon: cards[i].ic, iconSize: "large", headline: cards[i].t,
                     text: cards[i].c ? "{txt:msx-white:+" + cards[i].c.hoje + " hoje}" : "",
-                    action: "content:request:interaction:" + cards[i].id
+                    action: "menu:request:interaction:menu_" + cards[i].id
                 });
             }
             itens.push({ type: "button", layout: "0,5,12,1", label: "{ico:search} Pesquisar canais, filmes e séries", action: "content:request:interaction:pesquisar" });
@@ -1055,111 +1057,105 @@
     }
 
     // TV ao vivo: categorias à esquerda, canais à direita.
-    function paginaTv(cb) {
-        categoriasTv(function (err, cats) {
-            if (err) {
-                cb(paginaMensagem("TV ao vivo", "Não foi possível carregar as categorias. Verifique a internet e tente de novo.", [{ label: "Tentar de novo", action: "reload:content" }]));
+    /* Categorias no menu lateral do MSX (TV, Filmes, Séries) */
+    var TIPOS = {
+        tv: { api: "get_live_categories", streams: "get_live_streams", sel: "tvsel_", titulo: "TV ao vivo", icone: "live-tv", cache: "tvCats", atual: "tvCat" },
+        filmes: { api: "get_vod_categories", streams: "get_vod_streams", sel: "fsel_", titulo: "Filmes", icone: "movie", cache: "fCats", atual: "fCat" },
+        series: { api: "get_series_categories", streams: "get_series", sel: "ssel_", titulo: "Séries", icone: "video-library", cache: "sCats", atual: "sCat" }
+    };
+
+    function categorias(tipo, cb) {
+        var T = TIPOS[tipo];
+        if (S.cache[T.cache]) { cb(null, S.cache[T.cache]); return; }
+        apiConta({ action: T.api }, function (err, j) {
+            if (err || !j || j.length === undefined) { cb(err || "vazio"); return; }
+            S.cache[T.cache] = j;
+            cb(null, j);
+        });
+    }
+
+    function ehAdulto(c) { return ADULTO.test((c && c.category_name) || ""); }
+
+    // Primeira categoria liberada (quando ainda não escolheu nenhuma)
+    function categoriaAtual(tipo, cats) {
+        var T = TIPOS[tipo], i;
+        for (i = 0; i < cats.length; i++) {
+            if (String(cats[i].category_id) === String(S[T.atual]) && (!ehAdulto(cats[i]) || S.desbloqueado)) { return cats[i]; }
+        }
+        for (i = 0; i < cats.length; i++) { if (!ehAdulto(cats[i])) { S[T.atual] = cats[i].category_id; return cats[i]; } }
+        return cats[0] || null;
+    }
+
+    function menuCategorias(tipo, cb) {
+        var T = TIPOS[tipo];
+        categorias(tipo, function (err, cats) {
+            var m = raizMenu();
+            m.headline = T.titulo;
+            m.menu.push({ id: "voltar", icon: "arrow-back", label: "Voltar ao menu", data: "request:interaction:voltar" });
+            m.menu.push({ type: "separator" });
+            if (err || !cats.length) {
+                m.menu.push({ icon: "error-outline", label: err ? "Sem conexão" : "Nenhuma categoria", data: "request:interaction:" + T.sel + "0" });
+                cb(m);
                 return;
             }
-            if (!cats.length) { cb(paginaMensagem("TV ao vivo", "Nenhuma categoria encontrada.")); return; }
-            var idx = -1, i;
-            for (i = 0; i < cats.length; i++) { if (String(cats[i].category_id) === String(S.tvCat)) { idx = i; } }
-            if (idx < 0 || (ADULTO.test(cats[idx].category_name || "") && !S.desbloqueado)) {
-                idx = 0;
-                for (i = 0; i < cats.length; i++) { if (!ADULTO.test(cats[i].category_name || "")) { idx = i; break; } }
-                S.tvCat = cats[idx].category_id;
-            }
-            // coluna da esquerda: até 5 categorias em volta da atual + "Todas"
-            var ini = Math.max(0, Math.min(idx - 2, cats.length - 5)), coluna = [];
-            for (i = ini; i < cats.length && coluna.length < 5; i++) {
-                var c = cats[i], adulto = ADULTO.test(c.category_name || "");
-                var bt = acaoCategoriaTv(c, false);
-                bt.type = "button";
-                bt.layout = "0," + coluna.length + ",3,1";
-                bt.label = (adulto ? "{ico:lock} " : "") + corta(c.category_name, 22);
-                if (i === idx) { bt.color = COR.destaque; }
-                coluna.push(bt);
-            }
-            coluna.push({ type: "button", layout: "0,5,3,1", label: "{ico:list} Todas (" + cats.length + ")", action: "content:request:interaction:tvcats" });
-
-            apiConta({ action: "get_live_streams", category_id: S.tvCat }, function (err2, j) {
-                var canais = (!err2 && j && j.length !== undefined) ? j : null;
-                var ids = [];
-                for (var a = 0; canais && a < canais.length && a < 48; a++) { ids.push(canais[a].stream_id); }
-                epgCurto(ids, function (epg) {
-                    var paginas = [], pag = null;
-                    function novaPagina() {
-                        pag = { items: [] };
-                        for (var q = 0; q < coluna.length; q++) {
-                            var copia = {};
-                            for (var kk in coluna[q]) { if (coluna[q].hasOwnProperty(kk)) { copia[kk] = coluna[q][kk]; } }
-                            pag.items.push(copia);
-                        }
-                        paginas.push(pag);
-                    }
-                    if (!canais || !canais.length) {
-                        novaPagina();
-                        pag.items.push({ type: "default", layout: "3,0,9,6", color: "msx-glass", icon: "info", headline: corta(cats[idx].category_name, 40), text: canais ? "Nenhum canal nesta categoria." : "Não foi possível carregar os canais." });
-                    }
-                    for (var k = 0; canais && k < canais.length; k++) {
-                        if (k % 3 === 0) { novaPagina(); }
-                        pag.items.push(itemCanal(canais[k], epg, (k % 3) * 2));
-                    }
-                    cb({
-                        cache: false,
-                        type: "pages",
-                        headline: "TV ao vivo · " + corta(cats[idx].category_name, 30),
-                        extension: canais ? canais.length + " canais" : "",
-                        background: BASE + "img/fundo.jpg",
-                        pages: paginas
-                    });
+            var atual = categoriaAtual(tipo, cats);
+            for (var i = 0; i < cats.length; i++) {
+                var c = cats[i], destino = T.sel + encodeURIComponent(c.category_id);
+                m.menu.push({
+                    id: "c" + i,
+                    icon: ehAdulto(c) ? "lock" : T.icone,
+                    label: corta(c.category_name, 30),
+                    focus: atual && String(c.category_id) === String(atual.category_id),
+                    data: "request:interaction:" + (ehAdulto(c) && !S.desbloqueado ? "pin_" : "") + destino
                 });
+            }
+            cb(m);
+        });
+    }
+
+    function botaoCategorias(tipo) {
+        return { type: "default", color: COR.destaque, icon: "list", headline: "Categorias", text: "Escolher no menu", action: "menu:request:interaction:menu_" + tipo };
+    }
+
+    // Conteúdo de uma categoria. comBotao: mostra o atalho "Categorias" (quando aberto pelo menu principal).
+    function paginaCategoria(tipo, catId, comBotao, cb) {
+        var T = TIPOS[tipo];
+        categorias(tipo, function (err, cats) {
+            if (err) {
+                cb(paginaMensagem(T.titulo, "Não foi possível carregar as categorias. Verifique a internet e tente de novo.", [{ label: "Tentar de novo", action: "reload:content" }]));
+                return;
+            }
+            var cat = null, i;
+            if (catId !== null) {
+                for (i = 0; i < cats.length; i++) { if (String(cats[i].category_id) === String(catId)) { cat = cats[i]; } }
+                if (cat && ehAdulto(cat) && !S.desbloqueado) { cat = null; }
+            }
+            if (!cat) { cat = categoriaAtual(tipo, cats); }
+            if (!cat) { cb(paginaMensagem(T.titulo, "Nenhuma categoria encontrada.")); return; }
+            S[T.atual] = cat.category_id;
+            apiConta({ action: T.streams, category_id: cat.category_id }, function (err2, j) {
+                var lista = (!err2 && j && j.length !== undefined) ? j : null;
+                var itens = [];
+                if (comBotao) { itens.push(botaoCategorias(tipo)); }
+                for (var k = 0; lista && k < lista.length && k < 1500; k++) {
+                    itens.push(tipo === "tv" ? tileCanal(lista[k]) : (tipo === "filmes" ? cartaoFilme(lista[k]) : cartaoSerie(lista[k])));
+                }
+                if (!lista || !lista.length) {
+                    itens.push({ type: "default", color: "msx-glass", icon: "info", headline: corta(cat.category_name, 40), text: lista ? "Nada nesta categoria." : "Não foi possível carregar." });
+                }
+                cb(grade(T.titulo + " · " + corta(cat.category_name, 30), itens, tipo === "tv" ? "tv" : "capa", lista ? lista.length : 0));
             });
         });
     }
 
-    function itemCanal(c, epg, y) {
+    function tileCanal(c) {
         var r = { t: "c", id: c.stream_id, nome: c.name, img: c.stream_icon };
-        var e = agoraESeguir(epg[c.stream_id]);
-        if (e.atual) { r.agora = corta(b64(e.atual.title), 40); }
-        var texto, prog;
-        if (e.atual) {
-            var ini = num(e.atual.start_timestamp, 0) * 1000, fim = num(e.atual.stop_timestamp, 0) * 1000;
-            texto = "Agora: " + corta(b64(e.atual.title), 40) + " {txt:msx-white-soft:" + hora(ini) + "–" + hora(fim) + "}";
-            prog = Math.max(0, Math.min(1, (agora() - ini) / Math.max(1, fim - ini)));
-        } else {
-            texto = "{txt:msx-white-soft:Sem guia de programação}";
-        }
-        var it = comVideo({
-            type: "default",
-            layout: "3," + y + ",9,2",
-            color: "msx-glass",
+        return comVideo({
             image: img(c.stream_icon),
-            imageFiller: "height-left",
-            imageWidth: 2,
-            headline: (c.num ? c.num + "  " : "") + corta(c.name, 40),
-            text: texto,
+            imageFiller: "fit",
+            titleFooter: (c.num ? c.num + " " : "") + corta(c.name, 26),
             options: opcoesFavorito(r)
         }, r);
-        if (prog !== undefined) {
-            it.progress = prog;
-            it.progressColor = COR.destaque;
-        }
-        return it;
-    }
-
-    function paginaTodasCategoriasTv(cb) {
-        categoriasTv(function (err, cats) {
-            if (err) { cb(paginaMensagem("TV ao vivo", "Não foi possível carregar as categorias.")); return; }
-            var itens = [];
-            for (var i = 0; i < cats.length; i++) {
-                var bt = acaoCategoriaTv(cats[i], true);
-                bt.label = (ADULTO.test(cats[i].category_name || "") ? "{ico:lock} " : "{ico:live-tv} ") + corta(cats[i].category_name, 34);
-                if (String(cats[i].category_id) === String(S.tvCat)) { bt.color = COR.destaque; }
-                itens.push(bt);
-            }
-            cb(listaBotoes("Categorias de TV", itens));
-        });
     }
 
     function opcoesFavorito(r) {
@@ -1195,84 +1191,6 @@
     }
 
     // Filmes: faixa de categorias em cima, capas com o nome embaixo.
-    function paginaFilmes(cb) {
-        categoriasFilmes(function (err, cats) {
-            if (err) {
-                cb(paginaMensagem("Filmes", "Não foi possível carregar as categorias. Verifique a internet e tente de novo.", [{ label: "Tentar de novo", action: "reload:content" }]));
-                return;
-            }
-            if (!cats.length) { cb(paginaMensagem("Filmes", "Nenhuma categoria encontrada.")); return; }
-            var idx = -1, i;
-            for (i = 0; i < cats.length; i++) { if (String(cats[i].category_id) === String(S.fCat)) { idx = i; } }
-            if (idx < 0 || (ADULTO.test(cats[idx].category_name || "") && !S.desbloqueado)) {
-                idx = 0;
-                for (i = 0; i < cats.length; i++) { if (!ADULTO.test(cats[i].category_name || "")) { idx = i; break; } }
-                S.fCat = cats[idx].category_id;
-            }
-            var ini = Math.max(0, Math.min(idx - 1, cats.length - 3)), faixa = [];
-            for (i = ini; i < cats.length && faixa.length < 3; i++) {
-                var bt = acaoCategoriaFilme(cats[i], false);
-                bt.type = "button";
-                bt.layout = (faixa.length * 3) + ",0,3,1";
-                bt.label = (ADULTO.test(cats[i].category_name || "") ? "{ico:lock} " : "") + corta(cats[i].category_name, 20);
-                if (i === idx) { bt.color = COR.destaque; }
-                faixa.push(bt);
-            }
-            faixa.push({ type: "button", layout: "9,0,3,1", label: "{ico:list} Todas (" + cats.length + ")", action: "content:request:interaction:fcats" });
-
-            apiConta({ action: "get_vod_streams", category_id: S.fCat }, function (err2, j) {
-                var filmes = (!err2 && j && j.length !== undefined) ? j : null;
-                var paginas = [], pag = null;
-                function novaPagina() {
-                    pag = { items: [] };
-                    for (var q = 0; q < faixa.length; q++) {
-                        var copia = {};
-                        for (var kk in faixa[q]) { if (faixa[q].hasOwnProperty(kk)) { copia[kk] = faixa[q][kk]; } }
-                        pag.items.push(copia);
-                    }
-                    paginas.push(pag);
-                }
-                if (!filmes || !filmes.length) {
-                    novaPagina();
-                    pag.items.push({ type: "default", layout: "0,1,12,5", color: "msx-glass", icon: "info", headline: corta(cats[idx].category_name, 40), text: filmes ? "Nenhum filme nesta categoria." : "Não foi possível carregar os filmes." });
-                }
-                for (var k = 0; filmes && k < filmes.length && k < 1200; k++) {
-                    if (k % 6 === 0) { novaPagina(); }
-                    var x = (k % 6) * 2, f = filmes[k];
-                    var capa = cartaoFilme(f);
-                    delete capa.titleFooter;
-                    capa.type = "default";
-                    capa.color = "msx-glass";
-                    capa.imageFiller = "cover";
-                    capa.layout = x + ",1,2,4";
-                    pag.items.push(capa);
-                    pag.items.push({ type: "space", layout: x + ",5,2,1", alignment: "center", text: corta(f.name, 28) });
-                }
-                cb({
-                    cache: false,
-                    type: "pages",
-                    headline: "Filmes · " + corta(cats[idx].category_name, 30),
-                    extension: filmes ? filmes.length + " filmes" : "",
-                    background: BASE + "img/fundo.jpg",
-                    pages: paginas
-                });
-            });
-        });
-    }
-
-    function paginaTodasCategoriasFilmes(cb) {
-        categoriasFilmes(function (err, cats) {
-            if (err) { cb(paginaMensagem("Filmes", "Não foi possível carregar as categorias.")); return; }
-            var itens = [];
-            for (var i = 0; i < cats.length; i++) {
-                var bt = acaoCategoriaFilme(cats[i], true);
-                bt.label = (ADULTO.test(cats[i].category_name || "") ? "{ico:lock} " : "{ico:movie} ") + corta(cats[i].category_name, 34);
-                if (String(cats[i].category_id) === String(S.fCat)) { bt.color = COR.destaque; }
-                itens.push(bt);
-            }
-            cb(listaBotoes("Categorias de filmes", itens));
-        });
-    }
 
     function paginaSeriesCat(catId, cb) {
         apiConta({ action: "get_series", category_id: catId }, function (err, j) {
@@ -1282,7 +1200,7 @@
             }
             var itens = [];
             for (var i = 0; i < j.length && i < 2000; i++) { itens.push(cartaoSerie(j[i])); }
-            cb(grade("Séries", itens, "Nenhuma série nesta categoria."));
+            cb(grade("Séries", itens, "capa", undefined, "Nenhuma série nesta categoria."));
         });
     }
 
@@ -1314,11 +1232,8 @@
                 {
                     type: "default", layout: "3,0,9,5", color: "msx-glass",
                     headline: esc(nome),
-                    text: [
-                        "{txt:msx-white-soft:" + linhaInfo([ano, nota, inf.duration, inf.genre]) + "}",
-                        "",
+                    text: "{txt:msx-white-soft:" + linhaInfo([ano, nota, inf.duration, inf.genre]) + "}{br}{br}" +
                         corta(inf.plot || inf.description || "Sem sinopse.", 700)
-                    ]
                 },
                 comVideo({ type: "button", layout: "3,5,4,1", color: COR.destaque, label: visto ? "{ico:play-arrow} Continuar de onde parou" : "{ico:play-arrow} Assistir" }, r),
                 { type: "button", layout: "7,5,5,1", label: fav ? "{ico:star} Nos favoritos (remover)" : "{ico:star-border} Adicionar aos favoritos", action: "interaction:commit", data: { a: "fav", r: { t: "f", id: r.id, nome: nome, img: capa } } }
@@ -1362,10 +1277,8 @@
                 {
                     type: "default", layout: "3,0,9,2", color: "msx-glass",
                     headline: esc(nome),
-                    text: [
-                        "{txt:msx-white-soft:" + linhaInfo([inf.releaseDate ? String(inf.releaseDate).substring(0, 4) : "", inf.rating ? "Nota " + inf.rating : "", temps.length + (temps.length === 1 ? " temporada" : " temporadas"), inf.genre]) + "}",
+                    text: "{txt:msx-white-soft:" + linhaInfo([inf.releaseDate ? String(inf.releaseDate).substring(0, 4) : "", inf.rating ? "Nota " + inf.rating : "", temps.length + (temps.length === 1 ? " temporada" : " temporadas"), inf.genre]) + "}{br}" +
                         corta(inf.plot || "Sem sinopse.", 260)
-                    ]
                 }
             ];
             var xf = 3;
@@ -1523,7 +1436,7 @@
     function paginaFavoritos(cb) {
         var f = store.get("fav", []), itens = [];
         for (var i = 0; i < f.length; i++) { itens.push(cartaoRegistro(f[i])); }
-        cb(grade("Favoritos", itens, "Você ainda não tem favoritos. Abra um filme ou série e escolha \"Adicionar aos favoritos\". Nos canais, use o botão de opções do controle."));
+        cb(grade("Favoritos", itens, "capa", undefined, "Você ainda não tem favoritos. Abra um filme ou série e escolha \"Adicionar aos favoritos\". Nos canais, use o botão de opções do controle."));
     }
 
     /* ------------------------------------------------------------------ */
@@ -1628,7 +1541,8 @@
             if (P.v === pinAtual()) {
                 S.desbloqueado = true;
                 S.listas = null;
-                acao("[back|content:request:interaction:" + P.destino + "]");
+                S.cache = {};
+                acao(P.noMenu ? "reload:content" : "[back|content:request:interaction:" + P.destino + "]");
             } else {
                 P.v = "";
                 P.msg = "PIN errado";
@@ -1672,21 +1586,29 @@
         return "Ativo até " + data(num(S.info.exp_date, 0) * 1000);
     }
 
+    function linhasTecnicas() {
+        var s0 = S.sess, l = [
+            "Usuário: " + esc(s0.u),
+            "Servidor: " + esc(s0.modo === "cliente" ? s0.nome : s0.url),
+            S.info && S.info.max_connections ? "Telas simultâneas: " + esc(S.info.max_connections) : "",
+            "Aparelho: " + aparelho(),
+            "Canais: " + nomeFormato(),
+            "Versão: CatPlay Lite MSX " + VERSAO
+        ], r = [];
+        for (var i = 0; i < l.length; i++) { if (l[i]) { r.push(l[i]); } }
+        return r.join("{br}");
+    }
+
     function paginaConta() {
         var s = S.sess;
-        var linhas = [
-            "Usuário: " + esc(s.u),
-            "Servidor: " + esc(s.modo === "cliente" ? s.nome : s.url),
-            "Situação: " + situacaoTexto(),
-            S.info && S.info.max_connections ? "Telas simultâneas: " + esc(S.info.max_connections) : "",
-            "Código da TV: " + esc(S.codigo || ""),
-            "Aparelho: " + aparelho(),
-            "{txt:msx-white-soft:CatPlay Lite MSX " + VERSAO + "}"
-        ];
-        var limpo = [];
-        for (var i = 0; i < linhas.length; i++) { if (linhas[i]) { limpo.push(linhas[i]); } }
         var itens = [
-            { type: "default", layout: "0,0,8,6", color: "msx-glass", icon: "account-circle", headline: "Minha conta", text: limpo },
+            {
+                type: "default", layout: "0,0,8,3", color: COR.card,
+                headline: "Minha conta",
+                text: "Situação: {txt:msx-white:" + situacaoTexto() + "}{br}Código da TV: {txt:msx-white:" + esc(S.codigo || "") + "}"
+            },
+            { type: "button", layout: "0,3,8,1", label: "{ico:info} Informações técnicas", action: "content:request:interaction:tecnico" },
+            { type: "space", layout: "0,5,8,1", text: "{txt:msx-white-soft:CatPlay Lite " + VERSAO + "}" },
             { type: "button", layout: "8,0,4,1", label: "{ico:refresh} Atualizar dados", action: "interaction:commit", data: { a: "atualizar" } },
             { type: "button", layout: "8,1,4,1", label: "{ico:lock} Trocar PIN", action: "interaction:commit", data: { a: "trocarPin" } }
         ];
@@ -1703,6 +1625,13 @@
         }
         itens.push({ type: "button", layout: "8,5,4,1", label: "{ico:logout} Sair desta conta", action: "interaction:commit", data: { a: "sair" } });
         return { cache: false, type: "pages", headline: "Minha conta", extension: textoAviso(), background: BASE + "img/fundo.jpg", pages: [{ items: itens }] };
+    }
+
+    function paginaTecnico() {
+        return {
+            cache: false, type: "pages", headline: "Informações técnicas", background: BASE + "img/fundo.jpg",
+            pages: [{ items: [{ type: "default", layout: "0,0,12,5", color: COR.card, icon: "info", headline: "Para suporte", text: linhasTecnicas() }] }]
+        };
     }
 
     function paginaAtivacao() {
@@ -1934,14 +1863,16 @@
         if (!S.sess) { cb(paginaLogin()); return; }
         if (id === "ativacao") { cb(paginaAtivacao()); return; }
         if (id === "conta") { cb(paginaConta()); return; }
+        if (id === "tecnico") { cb(paginaTecnico()); return; }
         if (id.indexOf("pin_") === 0) {
             var destino = id.substring(4);
+            if (destino !== "trocar" && S.desbloqueado) { pedido(destino, cb); return; }
             var reaproveita = S.recarregar || S.pinManter;
             S.pinManter = false;
             if (destino === "trocar") {
                 if (!S.pin || S.pin.modo !== "trocar" || !reaproveita) { S.pin = { modo: "trocar", etapa: "atual", v: "", msg: "" }; }
             } else if (!S.pin || S.pin.destino !== destino || !reaproveita) {
-                S.pin = { modo: "desbloquear", destino: destino, v: "", msg: "" };
+                S.pin = { modo: "desbloquear", destino: destino, v: "", msg: "", noMenu: /^(tvsel|fsel|ssel)_/.test(destino) };
             }
             cb(paginaPin());
             return;
@@ -1949,16 +1880,20 @@
         if (bloqueadoPorTeste()) { cb(paginaAtivacao()); return; }
         if (id === "inicio") { paginaInicio(cb); return; }
         if (id === "novos") { paginaNovos(cb); return; }
-        if (id === "tv") { paginaTv(cb); return; }
-        if (id === "tvcats") { paginaTodasCategoriasTv(cb); return; }
-        if (id === "filmes") { paginaFilmes(cb); return; }
-        if (id === "fcats") { paginaTodasCategoriasFilmes(cb); return; }
-        if (id === "series") { paginaCategorias(id, cb); return; }
+        if (id === "principal") { cb(menuPrincipal()); return; }
+        if (id === "voltar") {
+            acao("menu:request:interaction:principal");
+            cb(paginaMensagem("CatPlay Lite", "Voltando ao menu..."));
+            return;
+        }
+        if (id === "menu_tv" || id === "menu_filmes" || id === "menu_series") { menuCategorias(id.substring(5), cb); return; }
+        if (id === "tv" || id === "filmes" || id === "series") { paginaCategoria(id, null, true, cb); return; }
         if (id === "favoritos") { paginaFavoritos(cb); return; }
         if (id === "pesquisar") { paginaPesquisar(cb); return; }
         var m;
-        if ((m = /^tvsel_(.+)$/.exec(id))) { S.tvCat = decodeURIComponent(m[1]); paginaTv(cb); return; }
-        if ((m = /^fsel_(.+)$/.exec(id))) { S.fCat = decodeURIComponent(m[1]); paginaFilmes(cb); return; }
+        if ((m = /^tvsel_(.+)$/.exec(id))) { paginaCategoria("tv", decodeURIComponent(m[1]), false, cb); return; }
+        if ((m = /^fsel_(.+)$/.exec(id))) { paginaCategoria("filmes", decodeURIComponent(m[1]), false, cb); return; }
+        if ((m = /^ssel_(.+)$/.exec(id))) { paginaCategoria("series", decodeURIComponent(m[1]), false, cb); return; }
         if ((m = /^temps_(.+)$/.exec(id))) { paginaTodasTemporadas(m[1], cb); return; }
         if ((m = /^scat_(.+)$/.exec(id))) { paginaSeriesCat(decodeURIComponent(m[1]), cb); return; }
         if ((m = /^f_(.+)$/.exec(id))) { paginaFilme(m[1], cb); return; }

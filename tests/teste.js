@@ -140,60 +140,68 @@ function validar(nome, r) {
     assert(txt.indexOf("+1 hoje") >= 0, "contador +N hoje");
     assert.strictEqual(ini.pages[0].items.filter(function (i) { return /^(TV ao vivo|Filmes|Séries)$/.test(i.headline || ""); }).length, 3, "3 botões grandes");
 
-    var tv = validar("tv", await pede("tv"));
-    var itensTv = tv.pages[0].items;
-    var adulto = itensTv.filter(function (i) { return /ADULTOS/.test(i.label || ""); })[0];
-    assert(/pin_tvsel_99/.test(adulto.action), "categoria adulta pede PIN");
-    assert(itensTv[0].color, "categoria atual destacada");
-    var canal = itensTv.filter(function (i) { return /Globo/.test(i.headline || ""); })[0];
-    var c0 = JSON.stringify(canal);
-    assert(c0.indexOf("Agora: Jornal Hoje") >= 0, "EPG Agora");
-    assert(canal.progress > 0 && canal.progress < 1, "barra de progresso");
+    // Início abre o menu de categorias
+    assert(/menu:request:interaction:menu_tv/.test(JSON.stringify(ini)), "Início abre categorias no menu");
+    // Menu lateral de categorias da TV
+    var mtv = await pede("menu_tv");
+    var labels = mtv.menu.map(function (m) { return m.label; });
+    assert.strictEqual(labels[0], "Voltar ao menu");
+    assert(labels.indexOf("Abertos") >= 0 && labels.indexOf("ADULTOS +18") >= 0, "todas as categorias no menu");
+    var mAd = mtv.menu.filter(function (m) { return m.label === "ADULTOS +18"; })[0];
+    assert(/pin_tvsel_99$/.test(mAd.data) && mAd.icon === "lock", "adulto pede PIN");
+    assert(mtv.menu.filter(function (m) { return m.focus; })[0].label === "Abertos", "categoria atual em foco");
+    // Grade de logos
+    var tv = validar("tvsel", await pede("tvsel_1"));
+    assert.strictEqual(tv.type, "list");
+    assert.strictEqual(tv.template.layout, "0,0,3,2", "4 logos por linha");
+    var canal = tv.items.filter(function (i) { return /Globo/.test(i.titleFooter || ""); })[0];
+    assert(canal.imageFiller === "fit", "logo inteiro");
     assert(/^video:http:\/\/ultraclaro\.store\/live\/cliente\/123\/5\.m3u8$/.test(canal.action), canal.action);
-    assert(/^Globo SP · Agora: Jornal Hoje$/.test(canal.playerLabel), "nome do canal no player: " + canal.playerLabel);
-    assert(/logo\.png$/.test(canal.properties["info:image"]));
-    assert.strictEqual(canal.properties["trigger:back"], "player:eject", "Voltar encerra o vídeo");
-    assert(/fundo\.jpg$/.test(canal.background), "fundo do player");
-    assert(canal.layout.indexOf("3,") === 0, "canais à direita");
-    comando({ a: "tvcat", v: "1" });
-    validar("tvcats", await pede("tvcats"));
+    assert(/^Globo SP$/.test(canal.playerLabel), "nome do canal no player: " + canal.playerLabel);
+    assert.strictEqual(canal.properties["trigger:back"], "player:eject");
+    assert(/fundo\.jpg$/.test(canal.background));
+    var tvMenu = validar("tv", await pede("tv"));
+    assert(/menu_tv/.test(tvMenu.items[0].action), "atalho Categorias no conteúdo do menu principal");
+    // Voltar
+    var vt = await pede("voltar");
+    assert.strictEqual(acoes[acoes.length - 1], "menu:request:interaction:principal");
+    assert.strictEqual((await pede("principal")).menu[0].label, "Início");
 
+    // PIN na categoria adulta (pelo menu)
     validar("pin", await pede("pin_tvsel_99"));
     "0000".split("").forEach(function (d) { comando({ a: "pinTecla", v: d }); });
-    assert.strictEqual(acoes[acoes.length - 1], "[back|content:request:interaction:tvsel_99]");
-    var tvAd = validar("tvAdulto", await pede("tvsel_99"));
-    assert(/Canal Adulto/.test(JSON.stringify(tvAd)), "categoria adulta liberada");
+    assert.strictEqual(acoes[acoes.length - 1], "reload:content");
+    var tvAd = validar("tvAdulto", await pede("pin_tvsel_99"));
+    assert(/Canal Adulto/.test(JSON.stringify(tvAd)), "categoria adulta liberada no mesmo item do menu");
 
     // Formato dos canais
+    function globo(r) { return r.items.filter(function (i) { return /Globo/.test(i.titleFooter || ""); })[0]; }
     comando({ a: "formato" });
-    var tvTs = await pede("tvsel_1");
-    var cTs = tvTs.pages[0].items.filter(function (i) { return /Globo/.test(i.headline || ""); })[0];
-    assert(/^video:.*\/5\.ts$/.test(cTs.action), cTs.action);
+    assert(/^video:.*\/5\.ts$/.test(globo(await pede("tvsel_1")).action));
     comando({ a: "formato" });
-    var cH = (await pede("tv")).pages[0].items.filter(function (i) { return /Globo/.test(i.headline || ""); })[0];
-    assert(/^video:plugin:http:\/\/msx\.benzac\.de\/plugins\/hls\.html\?url=http%3A/.test(cH.action), cH.action);
+    assert(/^video:plugin:http:\/\/msx\.benzac\.de\/plugins\/hls\.html\?url=http%3A/.test(globo(await pede("tvsel_1")).action));
     comando({ a: "formato" });
-    var cE = (await pede("tv")).pages[0].items.filter(function (i) { return /Globo/.test(i.headline || ""); })[0];
-    assert(cE.action === "system:tvx:launch" && /5\.ts$/.test(cE.data.uri), JSON.stringify(cE));
+    var cE = globo(await pede("tvsel_1"));
+    assert(cE.action === "system:tvx:launch" && /5\.ts$/.test(cE.data.uri));
     comando({ a: "formato" });
     assert(/Automático \(HLS\)/.test(JSON.stringify(await pede("conta"))), "voltou ao automático");
     navigator.userAgent = "Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36";
-    var cA = (await pede("tv")).pages[0].items.filter(function (i) { return /Globo/.test(i.headline || ""); })[0];
-    assert(cA.action === "system:tvx:launch", "Android usa o player do aparelho no Automático");
-    assert(/player do aparelho/.test(JSON.stringify(await pede("conta"))));
+    assert(globo(await pede("tvsel_1")).action === "system:tvx:launch", "Android usa o player do aparelho");
     navigator.userAgent = "Mozilla/5.0 (Web0S; Linux/SmartTV)";
 
-    var fl = validar("filmes", await pede("filmes"));
-    var fItens = fl.pages[0].items;
-    assert(/Lançamentos/.test(fItens[0].label) && fItens[0].color, "faixa de categorias com a atual destacada");
-    assert(/Todas/.test(fItens.filter(function (i) { return /Todas/.test(i.label || ""); })[0].label));
-    var capa1 = fItens.filter(function (i) { return /f_100$/.test(i.action || ""); })[0];
-    assert(capa1 && capa1.layout === "0,1,2,4", "capa embaixo da faixa");
-    var nome1 = fItens.filter(function (i) { return i.type === "space" && /Filme Novo/.test(i.text || ""); })[0];
-    assert(nome1 && nome1.text.indexOf("{") < 0 && nome1.layout === "0,5,2,1", "nome embaixo da capa, chaves escapadas");
-    comando({ a: "fcat", v: "10" });
-    validar("fcats", await pede("fcats"));
-    validar("fsel", await pede("fsel_10"));
+    // Filmes e Séries
+    var mf = await pede("menu_filmes");
+    assert(mf.menu.some(function (m) { return m.label === "Lançamentos" && /fsel_10$/.test(m.data); }));
+    var fl = validar("fsel", await pede("fsel_10"));
+    assert.strictEqual(fl.template.type, "separate", "nome embaixo da capa");
+    var capa1 = fl.items.filter(function (i) { return /f_100$/.test(i.action || ""); })[0];
+    assert(capa1 && capa1.label.indexOf("{") < 0, "chaves escapadas");
+    validar("filmes", await pede("filmes"));
+    var ms = await pede("menu_series");
+    assert(ms.menu.some(function (m) { return m.label === "Netflix" && /ssel_20$/.test(m.data); }));
+    var sl = validar("ssel", await pede("ssel_20"));
+    assert(sl.items.some(function (i) { return /s_200$/.test(i.action || ""); }), "séries da categoria");
+
     var f = validar("filme", await pede("f_100"));
     var play = f.pages[0].items[2];
     assert(/movie\/cliente\/123\/100\.mkv/.test(play.action), play.action);
