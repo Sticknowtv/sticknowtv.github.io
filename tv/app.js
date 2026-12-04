@@ -6,9 +6,26 @@
     "use strict";
 
     var C = global.CATPLAY_CONFIG || {};
-    var VERSAO = "2.0.0";
+    var VERSAO = "2.1.0";
     var DIA = 86400000;
     var doc = global.document;
+
+    /* Ícones desenhados (a fonte das TVs não tem os símbolos) */
+    function svg(corpo, cheio) {
+        return '<svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="' + (cheio ? "currentColor" : "none") +
+            '" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + corpo + "</svg>";
+    }
+    var ESTRELA = '<polygon points="12,3 14.8,9 21,9.4 16.2,13.6 17.8,20.5 12,16.8 6.2,20.5 7.8,13.6 3,9.4 9.2,9"/>';
+    var IC = {
+        busca: svg('<circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/>'),
+        cadeado: svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+        recarregar: svg('<path d="M20 12a8 8 0 1 1-2.4-5.7"/><polyline points="20,4 20,9 15,9"/>'),
+        estrela: svg(ESTRELA, true),
+        estrelaVazia: svg(ESTRELA),
+        play: svg('<polygon points="7,4 20,12 7,20"/>', true),
+        lista: svg('<line x1="5" y1="7" x2="19" y2="7"/><line x1="5" y1="12" x2="19" y2="12"/><line x1="5" y1="17" x2="19" y2="17"/>'),
+        voltar: svg('<polyline points="15,5 8,12 15,19"/>')
+    };
 
     var S = {
         cfg: null, sess: null, info: null, codigo: null,
@@ -340,7 +357,7 @@
     }
     function rolarAte(e) {
         var p = e.parentNode;
-        while (p && p !== doc.body && !/\b(rolagem|grade|eps)\b/.test(p.className || "")) { p = p.parentNode; }
+        while (p && p !== doc.body && !/(^|\s)(rolagem|grade|eps)(\s|$)/.test(p.className || "")) { p = p.parentNode; }
         if (!p || p === doc.body) { return; }
         var r = e.getBoundingClientRect(), c = p.getBoundingClientRect(), m = 12;
         if (r.top < c.top) { p.scrollTop -= (c.top - r.top) + m; }
@@ -407,7 +424,19 @@
         if (ant) { abrir(ant.tela, ant.args, ant); return; }
         sairDoApp();
     }
-    function sairDoApp() {
+    function podeVoltar() { return !!(S.modal || S.cheio || S.pilha.length); }
+    function armarHistorico() { try { global.history.pushState({ catplay: 1 }, ""); } catch (e) { } }
+    function aoVoltarHistorico() {
+        clearTimeout(S.tVoltar);
+        if (podeVoltar()) { voltar(); armarHistorico(); return; }
+        sairDoApp(true);
+    }
+    // Voltar do controle/botão: passa pelo histórico, para a TV não sair do app
+    function pedirVoltar() {
+        clearTimeout(S.tVoltar);
+        S.tVoltar = setTimeout(function () { try { global.history.back(); } catch (e) { voltar(); } }, 250);
+    }
+    function sairDoApp(jaVoltou) {
         pararVideo();
         try { if (global.history.length > 1) { global.history.back(); return; } } catch (e) { }
         try { global.close(); } catch (e2) { }
@@ -416,7 +445,7 @@
 
     function topo(titulo, comVoltar) {
         return '<div class="topo"><div style="display:flex;align-items:center">' +
-            (comVoltar ? '<span class="voltar" data-clique="voltar">&#8249; Voltar</span>' : "") +
+            (comVoltar ? '<span class="voltar" data-clique="voltar">' + IC.voltar + ' Voltar</span>' : "") +
             '<span class="marca"><img src="img/logo.png" alt="">' + (titulo ? h(titulo) : "CatPlay Lite") + "</span></div>" +
             '<div class="relogio" id="relogio"></div></div>';
     }
@@ -459,7 +488,7 @@
             '<input id="dns" class="campo f" data-z="form" placeholder="DNS do servidor" autocomplete="off">' +
             '<div class="msg" id="msg"></div>' +
             '<div style="display:flex"><span' + f("form", function () { conectarDns(a); }, "botao prim") + ">Conectar</span><span" +
-            f("form", voltar, "botao") + ">Voltar</span></div></div>");
+            f("form", pedirVoltar, "botao") + ">Voltar</span></div></div>");
         pronto("form");
     };
     function conectarDns(a) {
@@ -514,7 +543,7 @@
         var av = textoAviso();
         desenhar(topo() + (av ? '<div class="aviso-topo">' + h(av) + (S.sess.modo === "teste" ? " · Código da TV: " + h(S.codigo) : "") + "</div>" : "") +
             '<div class="cards">' + html + "</div>" +
-            "<div" + f("rec", recarregar, "recarregar") + ">&#8635; Recarregar</div>" +
+            "<div" + f("rec", recarregar, "recarregar") + ">" + IC.recarregar + " Recarregar</div>" +
             '<div class="rodape"><span>Versão ' + VERSAO + "</span><span>Código da TV: " + h(S.codigo) + "</span></div>");
         atualizarRelogio();
         pronto("cards");
@@ -619,12 +648,12 @@
                 ' data-cat="' + h(id) + '"><span class="ico">' + (ico || "") + '</span><span class="txt">' + h(rot) + "</span>" +
                 (qtd !== null ? '<span class="num">' + qtd + "</span>" : "") + "</div>";
         }
-        catsHtml += itemCat("busca", "Pesquisar", null, "&#128269;");
-        catsHtml += itemCat("fav", "Favoritos", favs, "&#9733;");
-        catsHtml += itemCat("todos", "Todos", d.canais.length, "&#9638;");
+        catsHtml += itemCat("busca", "Pesquisar", null, IC.busca);
+        catsHtml += itemCat("fav", "Favoritos", favs, IC.estrela);
+        catsHtml += itemCat("todos", "Todos", d.canais.length, IC.lista);
         for (i = 0; i < d.cats.length; i++) {
             var ad = ehAdulto(d.cats[i].category_name);
-            catsHtml += itemCat(d.cats[i].category_id, d.cats[i].category_name, contagem[d.cats[i].category_id] || 0, ad ? "&#128274;" : "", ad);
+            catsHtml += itemCat(d.cats[i].category_id, d.cats[i].category_name, contagem[d.cats[i].category_id] || 0, ad ? IC.cadeado : "", ad);
         }
         if (catAdulta(d.cats, S.tv.cat) && !S.desbloqueado) { S.tv.cat = "todos"; }
         S.tv.canais = canaisDaCat(d, S.tv.cat);
@@ -653,7 +682,7 @@
             (function (c) {
                 html += "<div" + f("lista", function () { tocarCanal(c, true); }, "item canal") + '><span class="n">' + h(c.num || "") +
                     '</span><span class="logo">' + (c.stream_icon ? '<img src="' + h(c.stream_icon) + '" alt="">' : "") + '</span><span class="txt">' + h(c.name) +
-                    '</span><span class="estrela' + (ehFav("c", c.stream_id) ? " on" : "") + '">' + (ehFav("c", c.stream_id) ? "&#9733;" : "&#9734;") + "</span></div>";
+                    '</span><span class="estrela' + (ehFav("c", c.stream_id) ? " on" : "") + '">' + (ehFav("c", c.stream_id) ? IC.estrela : IC.estrelaVazia) + "</span></div>";
             })(l[i]);
         }
         el("lista").innerHTML = html || '<div class="vazio">' + (S.tv.cat === "fav" ? "Sem favoritos. No canal, aperte o botão amarelo (ou segure OK no player) para favoritar." : "Nenhum canal aqui.") + "</div>";
@@ -849,7 +878,7 @@
         if (!o) { o = doc.createElement("div"); o.id = "osd"; o.className = "osd"; doc.body.appendChild(o); }
         var r = S.player ? S.player.r : null;
         if (!r) { return; }
-        var sub = r.t === "c" ? "&#9650;&#9660; troca de canal · Amarelo: favoritar · Voltar: sair da tela cheia" : "OK: pausar · &#9664;&#9654;: voltar/avançar 10 s · Voltar: sair";
+        var sub = r.t === "c" ? "CH+ / CH− ou setas: trocar de canal · Amarelo: favoritar · Voltar: sair da tela cheia" : "OK: pausar · Setas para os lados: voltar/avançar 10 s · Voltar: sair";
         o.innerHTML = "<h2>" + h((r.t === "c" && S.tv.canal && S.tv.canal.num ? S.tv.canal.num + "  " : "") + (r.t === "e" ? r.sn + " · T" + r.temp + " E" + r.ep + " · " : "") + r.nome) + "</h2>" +
             '<div class="sub">' + sub + "</div>" + (r.t !== "c" ? '<div class="tempo"><span id="tAtual">0:00</span><div class="barra"><i id="tBarra" style="width:0"></i></div><span id="tTotal">0:00</span></div>' : "");
         o.className = "osd";
@@ -929,12 +958,12 @@
                 return "<div" + f("cat", function () { escolherCatVod(tipo, cats, id, adulta); }, "item" + (String(S.vod.cat) === String(id) ? " ativo" : "")) +
                     ' data-cat="' + h(id) + '"><span class="ico">' + (ico || "") + '</span><span class="txt">' + h(rot) + "</span></div>";
             }
-            html += itemCat("busca", "Pesquisar", "&#128269;");
-            html += itemCat("cont", "Continuar assistindo", "&#9654;");
-            html += itemCat("fav", "Favoritos", "&#9733;");
+            html += itemCat("busca", "Pesquisar", IC.busca);
+            html += itemCat("cont", "Continuar assistindo", IC.play);
+            html += itemCat("fav", "Favoritos", IC.estrela);
             for (var i = 0; i < cats.length; i++) {
                 var ad = ehAdulto(cats[i].category_name);
-                html += itemCat(cats[i].category_id, cats[i].category_name, ad ? "&#128274;" : "", ad);
+                html += itemCat(cats[i].category_id, cats[i].category_name, ad ? IC.cadeado : "", ad);
             }
             if (S.vod.cat === null) {
                 for (i = 0; i < cats.length; i++) { if (!ehAdulto(cats[i].category_name)) { S.vod.cat = cats[i].category_id; break; } }
@@ -1055,12 +1084,12 @@
                 if (inf.genre) { meta.push(inf.genre); }
                 var bts = "";
                 if (pos > 30) {
-                    bts += "<span" + f("bt", function () { tocarVod(r); }, "botao prim") + ">&#9654; Continuar (" + mmss(pos) + ")</span>";
+                    bts += "<span" + f("bt", function () { tocarVod(r); }, "botao prim") + ">" + IC.play + " Continuar (" + mmss(pos) + ")</span>";
                     bts += "<span" + f("bt", function () { var r2 = {}; for (var k in r) { r2[k] = r[k]; } r2.inicio = true; tocarVod(r2); }, "botao") + ">Assistir do início</span>";
                 } else {
-                    bts += "<span" + f("bt", function () { tocarVod(r); }, "botao prim") + ">&#9654; Assistir</span>";
+                    bts += "<span" + f("bt", function () { tocarVod(r); }, "botao prim") + ">" + IC.play + " Assistir</span>";
                 }
-                bts += "<span" + f("bt", function (e) { var on = alternarFav({ t: "f", id: r.id, nome: r.nome, img: r.img }); e.innerHTML = on ? "&#9733; Nos favoritos" : "&#9734; Favoritar"; }, "botao") + ">" + (fav ? "&#9733; Nos favoritos" : "&#9734; Favoritar") + "</span>";
+                bts += "<span" + f("bt", function (e) { var on = alternarFav({ t: "f", id: r.id, nome: r.nome, img: r.img }); e.innerHTML = on ? IC.estrela + " Nos favoritos" : IC.estrelaVazia + " Favoritar"; }, "botao") + ">" + (fav ? IC.estrela + " Nos favoritos" : IC.estrelaVazia + " Favoritar") + "</span>";
                 el("app").querySelector(".info").innerHTML = "<h1>" + h(r.nome) + '</h1><div class="meta">' + h(meta.join(" · ")) + '</div><div class="sinopse">' +
                     h(inf.plot || inf.description || (err ? "Não foi possível carregar os detalhes." : "Sem sinopse.")) + '</div><div class="botoes">' + bts + "</div>";
                 pronto("bt");
@@ -1078,8 +1107,8 @@
             if (!S.temp || S.temp.sid !== a.id) { S.temp = { sid: a.id, n: ultimo ? ultimo.temp : temps[0] }; }
             S.zonas = { bt: { tipo: "h", baixo: "temp" }, temp: { tipo: "h", cima: "bt", baixo: "eps" }, eps: { tipo: "v", cima: "temp" } };
             var bts = "", fav = ehFav("s", a.id);
-            if (ultimo) { bts += "<span" + f("bt", function () { tocarVod(ultimo); }, "botao prim") + ">&#9654; Continuar T" + h(ultimo.temp) + " E" + h(ultimo.ep) + "</span>"; }
-            bts += "<span" + f("bt", function (e) { var on = alternarFav({ t: "s", id: a.id, nome: inf.name || a.nome, img: inf.cover || a.img }); e.innerHTML = on ? "&#9733; Nos favoritos" : "&#9734; Favoritar"; }, "botao") + ">" + (fav ? "&#9733; Nos favoritos" : "&#9734; Favoritar") + "</span>";
+            if (ultimo) { bts += "<span" + f("bt", function () { tocarVod(ultimo); }, "botao prim") + ">" + IC.play + " Continuar T" + h(ultimo.temp) + " E" + h(ultimo.ep) + "</span>"; }
+            bts += "<span" + f("bt", function (e) { var on = alternarFav({ t: "s", id: a.id, nome: inf.name || a.nome, img: inf.cover || a.img }); e.innerHTML = on ? IC.estrela + " Nos favoritos" : IC.estrelaVazia + " Favoritar"; }, "botao") + ">" + (fav ? IC.estrela + " Nos favoritos" : IC.estrelaVazia + " Favoritar") + "</span>";
             var th = "";
             for (i = 0; i < temps.length; i++) {
                 (function (t) { th += "<span" + f("temp", function () { S.temp.n = t; desenharEps(a, inf); entrarZona("eps", 0); }, "botao" + (t === S.temp.n ? " prim" : "")) + ' data-t="' + h(t) + '">T' + h(t) + "</span>"; })(temps[i]);
@@ -1175,11 +1204,11 @@
             alvo.blur();
         }
         ev.preventDefault();
-        if (k === "voltar") { voltar(); return; }
+        if (k === "voltar") { pedirVoltar(); return; }
         if (S.cheio && teclaPlayer(k)) { return; }
         if (k === "amarelo" && S.tela === "tv" && S.zona === "lista") {
             var c = S.tv.canais[S.idx.lista];
-            if (c) { var on = alternarFav({ t: "c", id: c.stream_id, nome: c.name, img: c.stream_icon }); var est = S.focado.querySelector(".estrela"); if (est) { est.className = "estrela" + (on ? " on" : ""); est.innerHTML = on ? "&#9733;" : "&#9734;"; } }
+            if (c) { var on = alternarFav({ t: "c", id: c.stream_id, nome: c.name, img: c.stream_icon }); var est = S.focado.querySelector(".estrela"); if (est) { est.className = "estrela" + (on ? " on" : ""); est.innerHTML = on ? IC.estrela : IC.estrelaVazia; } }
             return;
         }
         if (k === "esq" || k === "dir" || k === "cima" || k === "baixo") { mover(k); return; }
@@ -1190,7 +1219,7 @@
     function aoClicar(ev) {
         var e = ev.target;
         while (e && e !== doc.body) {
-            if (e.getAttribute && e.getAttribute("data-clique") === "voltar") { voltar(); return; }
+            if (e.getAttribute && e.getAttribute("data-clique") === "voltar") { pedirVoltar(); return; }
             if (/\bf\b/.test(e.className || "")) { focar(e); ativar(); return; }
             e = e.parentNode;
         }
@@ -1213,6 +1242,8 @@
         doc.addEventListener("click", aoClicar, false);
         doc.addEventListener("mouseover", aoPassar, false);
         global.addEventListener("resize", posicionarPrevia, false);
+        global.addEventListener("popstate", aoVoltarHistorico, false);
+        armarHistorico();
         setInterval(atualizarRelogio, 20000);
         desenhar(topo() + '<div class="caixa" style="text-align:center"><h2>CatPlay Lite</h2><p>Carregando...</p></div>');
         carregarConfig(function () {
